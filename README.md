@@ -3,6 +3,8 @@
 A Scala 3 port of [book-lamp](https://github.com/kchapl/book-lamp).
 
 See [docs/porting-plan.md](docs/porting-plan.md) for the step-by-step porting plan.
+The domain language is in [docs/glossary.md](docs/glossary.md), and the visual
+language is in [docs/design-language.md](docs/design-language.md).
 The Step 1 decisions are in [docs/decisions/](docs/decisions/README.md).
 
 ## End-to-end tests

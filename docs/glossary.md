@@ -1,12 +1,12 @@
-# Book Lamp — Context
+# Glossary
 
-The domain language for this project. These are the canonical names: use them in
-code, in commits, and in conversation.
+The domain language for unfold. These are the canonical names: use them in code,
+in commits, and in conversation.
 
-Book Lamp is one reader's reading log. It records Readings of Books — what was
+This app is one reader's reading log. It records Readings of Books — what was
 started, finished, abandoned and thought of — not copies the reader owns. The
-museum language (the reading room, exhibits, accession lines) is how that log is
-presented; see `DESIGN.md`. It is not a claim to ownership.
+book language (the shelf, title page and colophon) is how that log is presented;
+see [design-language.md](design-language.md). It is not a claim to ownership.
 
 ## Book
 

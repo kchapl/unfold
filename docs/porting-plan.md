@@ -7,8 +7,9 @@ shapes, and the same browser journeys.
 
 The source plan is in the reference repository on the
 `docs/porting-to-scala` branch, at `docs/porting-to-scala.md`. The domain
-language is in `CONTEXT.md` on that same branch. This document turns that plan
-into an ordered series of steps with a clear finish line for each step.
+language is in `CONTEXT.md` on that same branch; this repo keeps it in
+[glossary.md](glossary.md). This document turns that plan into an ordered series
+of steps with a clear finish line for each step.
 
 ## Rules that hold for every step
 
@@ -116,8 +117,9 @@ have a runnable reference app to compare against.
   only with Circe in `mcp`.
 - Run the reference Flask app locally, seeded through its `TEST_MODE` harness
   or a copy of a development database.
-- Copy the reference docs into this repo: `CONTEXT.md`, `design-language.md`,
-  and the ADRs from `book-lamp/docs/adr/`.
+- Copy the reference docs into this repo: `CONTEXT.md` as `glossary.md`,
+  `design-language.md` with the port's book metaphors and `unfold` motif, and
+  the ADRs from `book-lamp/docs/adr/`.
 - Copy the Playwright suite and its screenshot baselines from `book-lamp/e2e/`,
   and make it run against a configurable base URL.
 

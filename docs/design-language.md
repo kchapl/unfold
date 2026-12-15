@@ -1,6 +1,6 @@
-# Book Lamp — Visual Language
+# unfold — Visual Language
 
-This document is the single reference for how Book Lamp looks. Anything visual
+This document is the single reference for how unfold looks. Anything visual
 should be traceable to a token or component named here. If a new colour, face or
 shape is needed, add it here first, then use it.
 
@@ -9,20 +9,20 @@ The two sentences to hold in mind:
 - **Material 3 mechanics** — tonal surfaces, elevation, state layers, a shape
   scale, motion tokens. The app is built from the same parts as a modern
   Material product.
-- **The reading room** — the log is an exhibition. Every book is an
-  exhibit, mounted on a plinth with a wall label beside it, lit by the lamp.
+- **The reading log** — the log is an open book. Every book sits on a shelf
+  with its title page beside it, as the page unfolds.
 
 ## 1. The metaphor
 
 | Term | Meaning in the UI |
 | --- | --- |
-| **The Reading Room** | The whole app shell: header, books, footer. |
-| **Exhibit** | A single Book. Cards, list rows and the detail header are all mounts for an exhibit. |
-| **Plinth** | The raised tonal panel an exhibit sits on (`surface-container-low`, elevation 1, brass hairline). |
-| **Placard** | The wall label: title in the display weight, author, then small-caps metadata rows. |
-| **Accession line** | The quiet metadata strip — year, ISBN, publisher — set in tabular figures. |
+| **The Reading Log** | The whole app shell: header, books, footer. |
+| **Book** | A single Book. Cards, list rows and the detail header all show a Book. |
+| **Shelf** | The raised tonal panel a Book sits on (`surface-container-low`, elevation 1, hairline border). |
+| **Title page** | The book's label: title in the display weight, author, then small-caps metadata rows. |
+| **Colophon** | The quiet metadata strip — year, ISBN, publisher — set in tabular figures. |
 | **Condition chip** | Reading Status rendered as a condition tag: Completed / In Progress / Abandoned. |
-| **The lamp** | Brand motif. Lamp green is the primary role; brass is the secondary rule/accent. |
+| **The unfolding page** | Brand motif. A page opening out from a fold. Forest is the primary role; Amber is the secondary rule/accent. |
 
 ## 2. Colour
 
@@ -48,7 +48,7 @@ The editorial and instrument voices are one instrument.
 
 The MD3 type scale is unchanged in size. Headings are set slightly tighter than
 the MD3 defaults, and labels use reduced tracking (`label-small` +
-`--bl-tracking-placard`) rather than the wide placard spacing of the old serif
+`--bl-tracking-placard`) rather than the wide label spacing of the old serif
 pairing. The variable font and its OFL licence live in
 `book_lamp/static/fonts/`; there is no runtime request to a font host. A metric
 fallback is declared beside the face so the swap cannot shift layout.
@@ -58,8 +58,8 @@ Numbers that sit in columns or change in place (counts, dates, page totals) use
 
 ## 4. Shape, elevation and space
 
-- **Shape** follows the MD3 corner scale (`--md-sys-shape-corner-*`). Exhibits
-  use `corner-medium`; the big mounts use `corner-large`; buttons and chips are
+- **Shape** follows the MD3 corner scale (`--md-sys-shape-corner-*`). Book cards
+  use `corner-medium`; the big cards use `corner-large`; buttons and chips are
   `full`.
 - **Elevation** is quiet and neutral. Depth is carried by hairlines first;
   shadow is reserved for what genuinely floats (menus, modals, the FAB). Cards
@@ -85,7 +85,8 @@ streaks, no live counters and no auto-refreshing numbers.
 
 ## 7. Components
 
-Defined in `static/css/components.css`:
+Defined in `static/css/components.css`. Class names stay as the reference
+stylesheets name them.
 
 | Component | Class | Notes |
 | --- | --- | --- |
@@ -93,20 +94,20 @@ Defined in `static/css/components.css`:
 | Icon button | `.btn-icon` | 48px target, circular state layer. |
 | Floating action button | `.fab`, `.fab-slot` | A screen's primary action; a pill that sticks to the foot of the page column. One per screen. |
 | Chip | `.chip`, `.chip-status` | Filter chips and condition chips. |
-| Field | `.field`, `.field-input`, `.field-label` | Labels above, warm container, brass focus ring. |
-| Exhibit | `.exhibit` | The book card. Plinth + framed cover + placard. |
-| Placard | `.placard`, `.placard-row` | Wall-label metadata. |
+| Field | `.field`, `.field-input`, `.field-label` | Labels above, warm container, forest focus ring. |
+| Book card | `.exhibit` | The book card. Shelf + framed cover + title page. |
+| Title page | `.placard`, `.placard-row` | Book-label metadata. |
 | Meter | `.meter`, `.meter-fill` | Status and rating bars. |
-| Panel | `.panel` | A tonal section mount on the Dashboard. |
-| Skeleton | `.skeleton-*` | Shimmer placeholders in the plinth's own shape. |
-| Empty state | `.empty-state` | Dashed mount, one clear action. |
+| Panel | `.panel` | A tonal section panel on the Dashboard. |
+| Skeleton | `.skeleton-*` | Shimmer placeholders in the shelf's own shape. |
+| Empty state | `.empty-state` | Dashed panel, one clear action. |
 | Modal | `.modal-overlay`, `.modal` | Scrim + raised surface. |
 
 ## 8. Layout
 
-- `.app-container` — the Reading Room frame (header, main, footer).
+- `.app-container` — the Reading Log frame (header, main, footer).
 - `.page` — centred content column, max 1100px.
-- `.site-header` — sticky, tonal, brass hairline bottom edge.
+- `.site-header` — sticky, tonal, hairline bottom edge.
 
 Breakpoints: 1100px (grid reflow), 900px (dashboard grid stacks), 640px (mobile
 nav and single column). Touch targets stay ≥ 44px.
