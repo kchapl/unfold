@@ -11,6 +11,17 @@ language is in `CONTEXT.md` on that same branch; this repo keeps it in
 [glossary.md](glossary.md). This document turns that plan into an ordered series
 of steps with a clear finish line for each step.
 
+## Current position
+
+Last updated: 2026-12-15.
+
+- **Step 1:** Done on 2026-12-15.
+- **Step 2:** Done on 2026-12-15. Commit `6c8dd38`. Local checks pass and the
+  GitHub Actions [CI run
+  49657923782](https://github.com/kchapl/unfold/actions/runs/49657923782)
+  passed.
+- **Next:** Step 3, Freeze the API contract.
+
 ## Rules that hold for every step
 
 - **Choose libraries in this order.** Use a Scala Toolkit library first:
@@ -157,10 +168,11 @@ URL.
 **Done when:** `sbt test` is green with the placeholder tests, the CI workflow
 passes, and the assembled jar starts and serves a placeholder page.
 
-**Status:** Local checks pass on 2026-12-15: `sbt dependencyAudit test
-server/assembly`, `scripts/smoke-server.sh`, and a browser check of the
-placeholder page. The CI workflow runs the same checks; it will run on GitHub
-after the first push.
+**Status:** Done on 2026-12-15. Commit `6c8dd38`. Local checks pass:
+`sbt dependencyAudit test server/assembly`, `scripts/smoke-server.sh`, and a
+browser check of the placeholder page. The GitHub Actions [CI run
+49657923782](https://github.com/kchapl/unfold/actions/runs/49657923782)
+passed.
 
 ### Step 3. Freeze the API contract
 
@@ -451,21 +463,21 @@ with no rollback, and the Python and React code is removed.
 
 ## Progress checklist
 
-| Step | Deliverable | Main gate |
-| --- | --- | --- |
-| 1 | Decisions and reference setup | Playwright passes against Flask |
-| 2 | sbt scaffold | `sbt test` and CI green |
-| 3 | OpenAPI snapshot and fixtures | Snapshot committed; diff scripts run |
-| 4 | `shared` pure rules | MUnit matches translated pytest cases |
-| 5 | Database baseline and storage | Schema match; storage diff is empty |
-| 6 | Server foundation | Middleware tests; auth-gate e2e passes |
-| 7 | Core API | Core parity empty; core Playwright passes |
-| 8 | Discovery and providers | Provider tests pass; Discovery parity empty |
-| 9 | Remaining API | All parity empty; API Playwright passes |
-| 10 | Frontend shell and core screens | Screens/screenshots pass or accepted |
-| 11 | Remaining screens | Full Playwright passes |
-| 12 | MCP service on Chimp | Gemini answers through the Scala MCP service |
-| 13 | Cutover | Scala serves production; old code removed |
+| Step | Deliverable | Main gate | Status |
+| --- | --- | --- | --- |
+| 1 | Decisions and reference setup | Playwright passes against Flask | Done |
+| 2 | sbt scaffold | `sbt test` and CI green | Done |
+| 3 | OpenAPI snapshot and fixtures | Snapshot committed; diff scripts run | Next |
+| 4 | `shared` pure rules | MUnit matches translated pytest cases | Not started |
+| 5 | Database baseline and storage | Schema match; storage diff is empty | Not started |
+| 6 | Server foundation | Middleware tests; auth-gate e2e passes | Not started |
+| 7 | Core API | Core parity empty; core Playwright passes | Not started |
+| 8 | Discovery and providers | Provider tests pass; Discovery parity empty | Not started |
+| 9 | Remaining API | All parity empty; API Playwright passes | Not started |
+| 10 | Frontend shell and core screens | Screens/screenshots pass or accepted | Not started |
+| 11 | Remaining screens | Full Playwright passes | Not started |
+| 12 | MCP service on Chimp | Gemini answers through the Scala MCP service | Not started |
+| 13 | Cutover | Scala serves production; old code removed | Not started |
 
 ## Testing summary
 
