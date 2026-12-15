@@ -125,6 +125,9 @@ have a runnable reference app to compare against.
 and the Playwright suite passes against Flask while pointing at a configurable
 URL.
 
+**Status:** Done on 2026-12-15. The 26 Playwright tests pass against Flask at
+`http://127.0.0.1:5057` through `E2E_BASE_URL`.
+
 ### Step 2. Scaffold the build
 
 **Goal:** An empty but working Scala project.
@@ -481,28 +484,23 @@ with no rollback, and the Python and React code is removed.
 | Dependency drift | It is easy to add a library that brings an effect system or a second JSON stack | Review the dependency tree at Step 2 and on every dependency change; keep Circe inside `mcp` |
 | Scope | About 17,000 lines of app code and 16,000 lines of tests | Finish one step before starting the next |
 
-## Open decisions to confirm at Step 1
+## Step 1 decisions
 
-The source plan leaves these open. Steps above name a default where one is
-needed.
+All six decisions were confirmed on 2026-12-15. Steps above follow these
+choices. The library policy is in
+[ADR-0007](decisions/0007-library-policy.md), and the index is in
+[docs/decisions/](decisions/README.md).
 
-1. **Frontend library:** Laminar or Tyrian? Default: Laminar, because Tyrian
-   adds Cats Effect. The existing CSS favours keeping the Material Web custom
-   elements; the wrappers are the work.
-2. **Reader model:** one reader's log, or multi-reader? A port is the cheapest
-   moment to change this and the most expensive to get wrong. Default: keep
-   one reader to preserve identical behaviour.
-3. **Web build tool:** sbt alone, or Scala CLI for the `web` module? Default:
-   sbt alone, so one build controls both modules.
-4. **Database library:** ScalikeJDBC or plain JDBC? Default: ScalikeJDBC.
-   Both use direct-style JDBC with HikariCP. Do not use Skunk or doobie,
-   because they need Cats Effect. Pick and pin at Step 2.
-5. **MCP auth layout:** one `mcp` service with Tapir OAuth endpoints and
-   Chimp endpoint security on Netty Sync (default), or an external OAuth proxy
-   in front of Chimp? The default keeps one process and passes a `Reader`
-   principal to the tools. It must pass the Gemini custom-app flow and keep
-   the ADR-0006 client-recovery rule.
-6. **Web server:** Tapir on Netty Sync (default, for OpenAPI and Chimp reuse) or
-   Cask (the Toolkit server)? Tapir keeps one HTTP stack. Cask is simpler but
-   has no OpenAPI generation and needs a separate path for MCP. Pick before
-   Step 3.
+1. **Frontend library:** Laminar. See
+   [ADR-0008](decisions/0008-frontend-laminar.md).
+2. **Reader model:** one reader. See
+   [ADR-0009](decisions/0009-one-reader.md).
+3. **Web build tool:** sbt alone. See
+   [ADR-0010](decisions/0010-web-build-sbt.md).
+4. **Database library:** ScalikeJDBC with HikariCP. See
+   [ADR-0011](decisions/0011-database-scalikejdbc.md).
+5. **MCP auth layout:** OAuth endpoints in the same `mcp` service, with Tapir
+   and Chimp endpoint security. See
+   [ADR-0012](decisions/0012-mcp-oauth-in-service.md).
+6. **Web server:** Tapir on Netty Sync. See
+   [ADR-0013](decisions/0013-server-tapir-netty-sync.md).

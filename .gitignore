@@ -1,0 +1,10 @@
+# Local reference checkout used during the port
+.reference/
+
+# Node
+node_modules/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
