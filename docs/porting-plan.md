@@ -60,8 +60,11 @@ docs/     this plan, domain context, design reference, ADRs
 
 Chosen stack, to be pinned in `build.sbt` at Step 2:
 
-- Scala 3.9. Pin the exact patch version. Chimp 0.6.x builds with Scala 3.9,
-  so one version serves the whole build, including `shared`.
+- Scala 3.9. Pin the exact patch version, 3.9.0. Tapir 1.14.3 and sttp
+  4.1.6 publish artifacts built with Scala 3.9.0. Chimp 0.6.0 is built with
+  Scala 3.3.8; Scala 3.9 reads its TASTy, so one version serves the whole
+  build, including `shared`. See
+  [ADR-0014](decisions/0014-build-dependencies.md).
 - JSON: uPickle on the server, in `shared`, and in `web`. Tapir uses
   `tapir-json-upickle`. Chimp needs Circe for MCP tool inputs and protocol
   messages, so `mcp` uses Circe. This is the only second JSON library and the
@@ -153,6 +156,11 @@ URL.
 
 **Done when:** `sbt test` is green with the placeholder tests, the CI workflow
 passes, and the assembled jar starts and serves a placeholder page.
+
+**Status:** Local checks pass on 2026-12-15: `sbt dependencyAudit test
+server/assembly`, `scripts/smoke-server.sh`, and a browser check of the
+placeholder page. The CI workflow runs the same checks; it will run on GitHub
+after the first push.
 
 ### Step 3. Freeze the API contract
 

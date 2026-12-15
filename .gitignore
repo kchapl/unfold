@@ -1,6 +1,12 @@
 # Local reference checkout used during the port
 .reference/
 
+# Scala and sbt build output
+target/
+.bsp/
+.metals/
+.scala-build/
+
 # Node
 node_modules/
 

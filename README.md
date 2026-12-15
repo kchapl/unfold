@@ -5,7 +5,37 @@ A Scala 3 port of [book-lamp](https://github.com/kchapl/book-lamp).
 See [docs/porting-plan.md](docs/porting-plan.md) for the step-by-step porting plan.
 The domain language is in [docs/glossary.md](docs/glossary.md), and the visual
 language is in [docs/design-language.md](docs/design-language.md).
-The Step 1 decisions are in [docs/decisions/](docs/decisions/README.md).
+The decisions are in [docs/decisions/](docs/decisions/README.md).
+
+## Build
+
+Requirements: Java 21 or later, sbt, and Node.js (for the Scala.js tests).
+
+```bash
+sbt compile
+sbt test
+sbt web/fullLinkJS
+sbt server/assembly
+./scripts/smoke-server.sh
+```
+
+Run the server locally with the web bundle:
+
+```bash
+sbt serve
+```
+
+The server listens on `127.0.0.1:5055` by default. Set `HOST` and `PORT` to
+change it.
+
+Check the dependency policy:
+
+```bash
+sbt dependencyAudit
+```
+
+CI runs `sbt dependencyAudit test server/assembly` and
+`./scripts/smoke-server.sh`.
 
 ## End-to-end tests
 
