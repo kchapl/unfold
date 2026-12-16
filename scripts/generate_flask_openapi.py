@@ -370,6 +370,7 @@ SCHEMAS: dict[str, Any] = {
             "subjects": arr({"anyOf": [ref("Subject"), {"type": "string"}]}),
             "physical_format": n("string"),
         },
+        ["isbn"],
         additional=True,
     ),
     "BookEditRequest": obj(
@@ -725,7 +726,7 @@ add("GET", "/api/books/lookup", operation(
     summary="Look up a book by ISBN without storing it",
     tag="discovery",
     auth=True,
-    parameters=[query_param("isbn")],
+    parameters=[query_param("isbn", required=True)],
     responses={
         "200": json_response("The provider's data", ref("BookCandidate")),
         "400": BAD_REQUEST,
@@ -738,7 +739,7 @@ add("GET", "/api/books/matches", operation(
     summary="Find candidate editions by title and author",
     tag="discovery",
     auth=True,
-    parameters=[query_param("title"), query_param("author")],
+    parameters=[query_param("title", required=True), query_param("author")],
     responses={
         "200": json_response("The matching editions", ref("BookMatches")),
         "400": BAD_REQUEST,
@@ -751,7 +752,7 @@ add("GET", "/api/books/discover", operation(
     summary="Find books not already in the catalogue",
     tag="discovery",
     auth=True,
-    parameters=[query_param("q")],
+    parameters=[query_param("q", required=True)],
     responses={
         "200": json_response("The candidate books", ref("BookDiscover")),
         "400": BAD_REQUEST,

@@ -235,7 +235,7 @@ paths:
       parameters:
       - name: q
         in: query
-        required: false
+        required: true
         schema:
           type: string
       responses:
@@ -290,7 +290,7 @@ paths:
       parameters:
       - name: isbn
         in: query
-        required: false
+        required: true
         schema:
           type: string
       responses:
@@ -318,7 +318,7 @@ paths:
       parameters:
       - name: title
         in: query
-        required: false
+        required: true
         schema:
           type: string
       - name: author
@@ -1448,6 +1448,8 @@ components:
           type:
           - string
           - 'null'
+      required:
+      - isbn
       additionalProperties: true
     BookEditRequest:
       type: object

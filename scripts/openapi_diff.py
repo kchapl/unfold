@@ -33,21 +33,14 @@ def load(path: Path) -> dict[str, Any]:
     return data
 
 
-def normalize_path(path: str) -> str:
-    if len(path) > 1 and path.endswith("/"):
-        return path.rstrip("/")
-    return path
-
-
 def operations(document: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
     result: dict[tuple[str, str], dict[str, Any]] = {}
     for path, path_item in (document.get("paths") or {}).items():
         if not isinstance(path_item, dict):
             continue
-        normalized = normalize_path(path)
         for method, operation in path_item.items():
             if method.lower() in HTTP_METHODS and isinstance(operation, dict):
-                result[(method.upper(), normalized)] = operation
+                result[(method.upper(), path)] = operation
     return result
 
 
