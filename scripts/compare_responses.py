@@ -4,7 +4,8 @@
 Each fixture in contract/fixtures/ has a self-contained case: setup requests
 that reset and seed state, one request, and the response Flask gave. This
 script replays those steps against both servers (each server keeps its own
-state) and compares status, redirect Location, and JSON/text bodies.
+state) and compares status, recorded headers, media types, JSON bodies, and CSV
+bodies. A case whose setup fails is reported as blocked, not compared.
 
 Cases marked "parity": false use a stubbed provider, a background job, or a
 session that the TEST_MODE harness cannot reproduce; they are listed as skipped.
@@ -16,6 +17,7 @@ output is expected to list them as missing.
 from __future__ import annotations
 
 import argparse
+import copy
 import http.cookiejar
 import json
 import os
@@ -66,7 +68,11 @@ class Client:
         body_bytes = response.read()
         content_type = response.headers.get("Content-Type", "")
         mimetype = content_type.split(";", 1)[0].strip().lower()
-        location = response.headers.get("Location")
+        headers: dict[str, str] = {}
+        for header in ("Location", "Content-Disposition", "Cache-Control"):
+            value = response.headers.get(header)
+            if value is not None:
+                headers[header.lower()] = value
         text = body_bytes.decode("utf-8", errors="replace")
         parsed: Any = None
         if mimetype == "application/json" and text:
@@ -77,7 +83,7 @@ class Client:
         return {
             "status": response.status,
             "mimetype": mimetype,
-            "headers": {"location": location} if location is not None else {},
+            "headers": headers,
             "body": parsed if parsed is not None else text,
             "raw_text": text,
         }
@@ -105,21 +111,71 @@ def encode_multipart(multipart: dict[str, Any]) -> tuple[bytes, str]:
     return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
 
 
-def strip_ignored(value: Any, ignored: list[str]) -> Any:
-    if not ignored or not isinstance(value, dict):
+_MISSING = object()
+_IGNORED = "<ignored>"
+
+
+def json_type_name(value: Any) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "array"
+    if isinstance(value, dict):
+        return "object"
+    return type(value).__name__
+
+
+def lookup(value: Any, parts: list[str]) -> Any:
+    current = value
+    for part in parts:
+        if not isinstance(current, dict) or part not in current:
+            return _MISSING
+        current = current[part]
+    return current
+
+
+def assign(value: Any, parts: list[str], replacement: Any) -> None:
+    current = value
+    for part in parts[:-1]:
+        current = current[part]
+    current[parts[-1]] = replacement
+
+
+def mask_ignored(
+    value: Any,
+    ignored: list[str],
+    recorded: Any,
+    label: str,
+    differences: list[str],
+) -> Any:
+    if not ignored:
         return value
-    result = dict(value)
+    result = copy.deepcopy(value)
     for path in ignored:
         parts = path.split(".")
-        target: Any = result
-        for part in parts[:-1]:
-            if isinstance(target, dict) and part in target:
-                target = target[part]
-            else:
-                target = None
-                break
-        if isinstance(target, dict):
-            target.pop(parts[-1], None)
+        expected = lookup(recorded, parts)
+        if expected is _MISSING:
+            differences.append(f"recorded body missing ignored field {path}")
+            continue
+        actual = lookup(value, parts)
+        if actual is _MISSING:
+            differences.append(f"{label} body missing ignored field {path}")
+            continue
+        actual_type = json_type_name(actual)
+        expected_type = json_type_name(expected)
+        if actual_type != expected_type:
+            differences.append(
+                f"{label} body field {path} has type {actual_type}; "
+                f"expected {expected_type}"
+            )
+            continue
+        assign(result, parts, _IGNORED)
     return result
 
 
@@ -137,9 +193,15 @@ def compare_case(
     flask_client = Client(flask_url)
     new_client = Client(new_url)
     setup = case.get("setup") or []
-    for step in setup:
-        flask_client.send(step)
-        new_client.send(step)
+    setup_failures: list[str] = []
+    for index, step in enumerate(setup, 1):
+        for label, client in (("Flask", flask_client), ("New", new_client)):
+            response = client.send(step)
+            if response["status"] >= 400:
+                setup_failures.append(
+                    f"setup step {index} {label} {step['method']} {step['path']} "
+                    f"returned {response['status']}"
+                )
 
     flask = flask_client.send(case["request"])
     new = new_client.send(case["request"])
@@ -161,16 +223,18 @@ def compare_case(
             "flask": flask,
             "new": new,
         }
+    if setup_failures:
+        return "blocked", {"details": setup_failures, "flask": flask, "new": new}
     if new["status"] != expected_status:
         differences.append(f"status flask={flask['status']} new={new['status']}")
 
-    for header in ("location",):
-        if header in (recorded.get("headers") or {}) and flask["headers"].get(header) != recorded["headers"].get(header):
+    recorded_headers = recorded.get("headers") or {}
+    for header, expected in recorded_headers.items():
+        if flask["headers"].get(header) != expected:
             differences.append(
-                f"Flask {header} {flask['headers'].get(header)!r} does not match recorded "
-                f"{recorded['headers'].get(header)!r}"
+                f"Flask {header} {flask['headers'].get(header)!r} does not match recorded {expected!r}"
             )
-        if (recorded.get("headers") or {}).get(header) is not None and new["headers"].get(header) != recorded["headers"].get(header):
+        if new["headers"].get(header) != expected:
             differences.append(
                 f"{header} flask={flask['headers'].get(header)!r} new={new['headers'].get(header)!r}"
             )
@@ -180,14 +244,26 @@ def compare_case(
         if new["mimetype"] != "application/json":
             differences.append(f"content type flask=application/json new={new['mimetype'] or '(none)'}")
         else:
-            flask_body = strip_ignored(flask["body"], ignored)
-            new_body = strip_ignored(new["body"], ignored)
+            flask_body = mask_ignored(
+                flask["body"], ignored, recorded.get("body"), "Flask", differences
+            )
+            new_body = mask_ignored(
+                new["body"], ignored, recorded.get("body"), "New", differences
+            )
             if new_body != flask_body:
                 differences.append(
                     "body differs: "
                     f"flask={preview(flask_body)} new={preview(new_body)}"
                 )
     elif mimetype == "text/csv":
+        if flask["mimetype"] != mimetype:
+            differences.append(
+                f"Flask content type {flask['mimetype'] or '(none)'} does not match recorded {mimetype}"
+            )
+        if new["mimetype"] != mimetype:
+            differences.append(
+                f"content type flask={mimetype} new={new['mimetype'] or '(none)'}"
+            )
         if new["raw_text"] != flask["raw_text"]:
             differences.append(
                 f"CSV body differs: flask={preview(flask['raw_text'])} new={preview(new['raw_text'])}"
@@ -215,8 +291,10 @@ def main() -> int:
     replayable = 0
     skipped = 0
     matching = 0
+    blocked = 0
     missing_endpoints: list[str] = []
     other_differences: list[tuple[str, str, list[str]]] = []
+    blocked_cases: list[tuple[str, str, list[str]]] = []
 
     for fixture_path in files:
         fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
@@ -233,6 +311,9 @@ def main() -> int:
                 matching += 1
             elif kind == "missing":
                 endpoint_differences.append((case["name"], info["details"]))
+            elif kind == "blocked":
+                blocked += 1
+                blocked_cases.append((endpoint, case["name"], info["details"]))
             else:
                 endpoint_missing_only = False
                 endpoint_differences.append((case["name"], info["details"]))
@@ -247,7 +328,10 @@ def main() -> int:
     print("Response parity comparison")
     print(f"  Flask:  {flask_url}")
     print(f"  New:    {new_url}")
-    print(f"  Cases:  {replayable} replayable, {skipped} skipped by design")
+    print(
+        f"  Cases:  {replayable} replayable, {skipped} skipped by design, "
+        f"{blocked} blocked by setup"
+    )
     print()
 
     if missing_endpoints:
@@ -266,12 +350,21 @@ def main() -> int:
     else:
         print("\nOther response differences (0)")
 
-    differing = replayable - matching
+    if blocked_cases:
+        print(f"\nBlocked cases ({len(blocked_cases)}):")
+        for endpoint, case_name, details in blocked_cases:
+            print(f"  {endpoint} [{case_name}]")
+            for detail in details:
+                print(f"    - {detail}")
+    else:
+        print("\nBlocked cases (0)")
+
+    differing = replayable - matching - blocked
     print(
-        f"\nSummary: {matching} matching, {differing} differing "
+        f"\nSummary: {matching} matching, {differing} differing, {blocked} blocked "
         f"({len(missing_endpoints)} missing operations)."
     )
-    return 1 if differing else 0
+    return 1 if differing or blocked else 0
 
 
 if __name__ == "__main__":

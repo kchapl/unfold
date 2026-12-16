@@ -523,6 +523,23 @@ def query_param(name: str, schema: dict[str, Any] | None = None, required: bool 
     }
 
 
+CSRF_COOKIE_PARAMETER = {
+    "name": "csrf_token",
+    "in": "cookie",
+    "required": True,
+    "description": "The CSRF token set by GET /api/csrf-token.",
+    "schema": {"type": "string"},
+}
+
+CSRF_HEADER_PARAMETER = {
+    "name": "X-CSRF-Token",
+    "in": "header",
+    "required": True,
+    "description": "The CSRF token, matching the csrf_token cookie or session token.",
+    "schema": {"type": "string"},
+}
+
+
 def operation(
     *,
     summary: str,
@@ -543,6 +560,11 @@ def operation(
         result["security"] = [{"sessionCookie": []}]
     if csrf:
         result["x-csrf-protected"] = True
+        result.setdefault("parameters", [])
+        result["parameters"] = result["parameters"] + [
+            CSRF_COOKIE_PARAMETER,
+            CSRF_HEADER_PARAMETER,
+        ]
     return result
 
 

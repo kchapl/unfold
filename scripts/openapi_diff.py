@@ -2,7 +2,8 @@
 """Compare the Flask OpenAPI snapshot with the OpenAPI document emitted by Tapir.
 
 The Flask snapshot is contract/openapi.yaml. The new document is emitted by
-sbt generateOpenApi to server/target/openapi.yaml.
+sbt generateOpenApi to server/target/openapi.json. PyYAML accepts both YAML
+and JSON, so the same loader reads both documents.
 
 At Step 3 the new document is expected to miss endpoints that are not stubbed
 yet. Use --allow-missing to let CI report those missing operations without
@@ -79,7 +80,7 @@ def format_set(values: set[Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--snapshot", default=str(ROOT / "contract" / "openapi.yaml"))
-    parser.add_argument("--generated", default=str(ROOT / "server" / "target" / "openapi.yaml"))
+    parser.add_argument("--generated", default=str(ROOT / "server" / "target" / "openapi.json"))
     parser.add_argument(
         "--allow-missing",
         action="store_true",

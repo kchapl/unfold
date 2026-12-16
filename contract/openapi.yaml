@@ -197,7 +197,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        '500': &id004
+        '500': &id006
           description: The request failed
           content:
             application/json:
@@ -212,6 +212,21 @@ paths:
       security:
       - sessionCookie: []
       x-csrf-protected: true
+      parameters:
+      - &id004
+        name: csrf_token
+        in: cookie
+        required: true
+        description: The CSRF token set by GET /api/csrf-token.
+        schema:
+          type: string
+      - &id005
+        name: X-CSRF-Token
+        in: header
+        required: true
+        description: The CSRF token, matching the csrf_token cookie or session token.
+        schema:
+          type: string
   /api/books/discover:
     get:
       summary: Find books not already in the catalogue
@@ -264,6 +279,9 @@ paths:
       security:
       - sessionCookie: []
       x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
   /api/books/lookup:
     get:
       summary: Look up a book by ISBN without storing it
@@ -344,7 +362,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/BooksSearch'
         '401': *id001
-        '500': *id004
+        '500': *id006
       security:
       - sessionCookie: []
   /api/books/{book_id}:
@@ -366,7 +384,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Book'
         '401': *id001
-        '404': &id005
+        '404': &id007
           description: The resource was not found
           content:
             application/json:
@@ -385,6 +403,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       responses:
         '200':
           description: The book was added
@@ -394,7 +414,7 @@ paths:
                 $ref: '#/components/schemas/Success'
         '401': *id001
         '403': *id003
-        '500': *id004
+        '500': *id006
       security:
       - sessionCookie: []
       x-csrf-protected: true
@@ -409,6 +429,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       responses:
         '200':
           description: The book was deleted
@@ -418,7 +440,7 @@ paths:
                 $ref: '#/components/schemas/Success'
         '401': *id001
         '403': *id003
-        '404': *id005
+        '404': *id007
       security:
       - sessionCookie: []
       x-csrf-protected: true
@@ -433,6 +455,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       requestBody:
         required: true
         content:
@@ -449,7 +473,7 @@ paths:
         '400': *id002
         '401': *id001
         '403': *id003
-        '500': *id004
+        '500': *id006
       security:
       - sessionCookie: []
       x-csrf-protected: true
@@ -464,6 +488,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       requestBody:
         required: true
         content:
@@ -480,7 +506,7 @@ paths:
         '400': *id002
         '401': *id001
         '403': *id003
-        '500': *id004
+        '500': *id006
       security:
       - sessionCookie: []
       x-csrf-protected: true
@@ -495,6 +521,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       responses:
         '200':
           description: The Reading was started
@@ -505,7 +533,7 @@ paths:
         '400': *id002
         '401': *id001
         '403': *id003
-        '500': *id004
+        '500': *id006
       security:
       - sessionCookie: []
       x-csrf-protected: true
@@ -665,6 +693,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       responses:
         '200':
           description: The book was removed
@@ -700,6 +730,9 @@ paths:
       security:
       - sessionCookie: []
       x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
   /api/readings/{reading_id}/delete:
     post:
       summary: Delete a Reading
@@ -711,6 +744,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       responses:
         '200':
           description: The Reading was deleted
@@ -720,8 +755,8 @@ paths:
                 $ref: '#/components/schemas/Success'
         '401': *id001
         '403': *id003
-        '404': *id005
-        '500': *id004
+        '404': *id007
+        '500': *id006
       security:
       - sessionCookie: []
       x-csrf-protected: true
@@ -736,6 +771,8 @@ paths:
         required: true
         schema:
           type: integer
+      - *id004
+      - *id005
       requestBody:
         required: true
         content:
@@ -752,7 +789,7 @@ paths:
         '400': *id002
         '401': *id001
         '403': *id003
-        '500': *id004
+        '500': *id006
       security:
       - sessionCookie: []
       x-csrf-protected: true
@@ -827,6 +864,9 @@ paths:
       security:
       - sessionCookie: []
       x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
   /api/stats:
     get:
       summary: Redirect the legacy stats path to the dashboard
@@ -889,6 +929,9 @@ paths:
       security:
       - sessionCookie: []
       x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
   /connect:
     get:
       summary: Redirect the legacy connect path to the home page

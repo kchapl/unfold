@@ -28,11 +28,11 @@ and static asset routes are outside the contract.
 - **Tapir OpenAPI:** `tapir-openapi-docs` 1.14.3 is added to `server`. It is
   part of the Tapir family already used for endpoints and has no Circe or Cats
   dependency.
-- **YAML output without Circe:** `openapi-circe-yaml` is not used. It pulls
+- **JSON output without Circe:** `openapi-circe-yaml` is not used. It pulls
   Circe into `server`, which would break the dependency policy in
-  [ADR-0007](0007-library-policy.md). `OpenApiYaml` converts Tapir's OpenAPI
-  model through uPickle's `ujson` AST and writes the small YAML subset the
-  document needs.
+  [ADR-0007](0007-library-policy.md). `OpenApiJson` converts Tapir's OpenAPI
+  model through uPickle's `ujson` AST and writes JSON. `openapi_diff.py` reads
+  it with PyYAML, which accepts JSON.
 - **Stubs at Step 3:** `ApiEndpoints` defines the first eight Tapir endpoints:
   `GET /api/app-info`, `GET /api/csrf-token`, `GET /api/auth/status`,
   `POST /api/auth/logout`, `GET /api/sync/diagnostics`, `GET /api/stats`,
@@ -44,10 +44,11 @@ and static asset routes are outside the contract.
   codes for shared operations. Extra operations and shared-operation
   differences fail the build. At Step 3, 33 operations are reported missing.
 - **Response comparison:** `scripts/compare_responses.py` replays each fixture
-  against both servers over HTTP and compares status, redirect `Location`, JSON
-  bodies (with recorded field ignores), and CSV bodies. It reports missing
-  operations separately from other differences. It is expected to fail until
-  the endpoints and test harness are ported.
+  against both servers over HTTP and compares status, recorded headers, media
+  types, JSON bodies, and CSV bodies. Ignored fields must still exist with the
+  recorded JSON type. Cases whose setup fails are reported as blocked. It
+  reports missing operations separately from other differences. It is
+  expected to fail until the endpoints and test harness are ported.
 
 System Python 3.13 with PyYAML 6 runs the diff and parity scripts. No Node
 dependency is needed for the contract scripts.

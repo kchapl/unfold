@@ -95,18 +95,6 @@ private[server] object ApiEndpoints:
       .out(header("Location", "/"))
       .tag("spa")
 
-  private val endpoints: List[Endpoint[?, ?, ?, ?, ?]] =
-    List(
-      appInfoEndpoint,
-      csrfTokenEndpoint,
-      authStatusEndpoint,
-      authLogoutEndpoint,
-      syncDiagnosticsEndpoint,
-      statsRedirectEndpoint,
-      logoutRedirectEndpoint,
-      connectRedirectEndpoint
-    )
-
   val serverEndpoints: List[ServerEndpoint[Any, Identity]] =
     List(
       appInfoEndpoint.handleSuccess(_ =>
@@ -130,4 +118,4 @@ private[server] object ApiEndpoints:
     )
 
   def document: OpenAPI =
-    OpenAPIDocsInterpreter().toOpenAPI(endpoints, "unfold API", "0.1.0")
+    OpenAPIDocsInterpreter().toOpenAPI(serverEndpoints.map(_.endpoint), "unfold API", "0.1.0")

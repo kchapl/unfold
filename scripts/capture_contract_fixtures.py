@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -1100,20 +1101,29 @@ def fixture_name(endpoint: str) -> str:
 def main() -> None:
     client = app.test_client()
     FIXTURES.mkdir(parents=True, exist_ok=True)
-    for old in FIXTURES.glob("*.json"):
-        old.unlink()
 
     total = 0
     parity = 0
-    for endpoint in ENDPOINTS:
-        recorded_cases = [capture_case(client, case) for case in endpoint["cases"]]
-        for recorded in recorded_cases:
-            total += 1
-            if recorded.get("parity", True):
-                parity += 1
-        payload = {"endpoint": endpoint["endpoint"], "cases": recorded_cases}
-        path = FIXTURES / fixture_name(endpoint["endpoint"])
-        path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    staged: list[Path] = []
+    with tempfile.TemporaryDirectory(dir=FIXTURES.parent, prefix=".fixtures-") as temp_dir:
+        staging = Path(temp_dir)
+        for endpoint in ENDPOINTS:
+            recorded_cases = [capture_case(client, case) for case in endpoint["cases"]]
+            for recorded in recorded_cases:
+                total += 1
+                if recorded.get("parity", True):
+                    parity += 1
+            payload = {"endpoint": endpoint["endpoint"], "cases": recorded_cases}
+            path = staging / fixture_name(endpoint["endpoint"])
+            path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            staged.append(path)
+
+        expected_names = {path.name for path in staged}
+        for path in staged:
+            path.replace(FIXTURES / path.name)
+        for old in FIXTURES.glob("*.json"):
+            if old.name not in expected_names:
+                old.unlink()
 
     print(
         f"Wrote {len(ENDPOINTS)} endpoint fixtures with {total} request/response pairs "

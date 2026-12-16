@@ -3,12 +3,12 @@ package unfold.server
 import sttp.apispec.*
 import sttp.apispec.openapi.*
 
-// Serialises the Tapir OpenAPI model with uPickle's JSON AST and a small YAML
-// writer. The project does not use the Circe-based YAML module, because Circe
-// is allowed only in mcp (ADR-0007).
-private[server] object OpenApiYaml:
+// Serialises the Tapir OpenAPI model to JSON with uPickle's AST.
+// The project does not use openapi-circe-yaml because Circe is allowed only in
+// mcp (ADR-0007). scripts/openapi_diff.py reads JSON with PyYAML.
+private[server] object OpenApiJson:
   def render(document: OpenAPI): String =
-    renderValue(toJson(document), indent = 0) + "\n"
+    ujson.write(toJson(document), indent = 2) + "\n"
 
   private def toJson(value: Any): ujson.Value =
     value match
@@ -95,57 +95,3 @@ private[server] object OpenApiYaml:
       case key: ResponsesKey => responseKey(key)
       case pattern: Pattern => pattern.value
       case other => other.toString
-
-  private def renderValue(value: ujson.Value, indent: Int): String =
-    value match
-      case ujson.Obj(fields) if fields.isEmpty => "{}"
-      case ujson.Obj(fields) =>
-        fields.iterator
-          .map { case (key, fieldValue) =>
-            val prefix = " " * indent + renderKey(key) + ":"
-            fieldValue match
-              case ujson.Obj(nested) if nested.nonEmpty =>
-                s"$prefix\n${renderValue(fieldValue, indent + 2)}"
-              case ujson.Arr(items) if items.nonEmpty =>
-                s"$prefix\n${renderValue(fieldValue, indent + 2)}"
-              case _ =>
-                s"$prefix ${renderValue(fieldValue, indent + 2)}"
-          }
-          .mkString("\n")
-      case ujson.Arr(items) if items.isEmpty => "[]"
-      case ujson.Arr(items) =>
-        items.iterator
-          .map { item =>
-            item match
-              case ujson.Obj(fields) if fields.nonEmpty =>
-                val nested = renderValue(item, indent + 2)
-                s"${" " * indent}-\n$nested"
-              case ujson.Arr(items) if items.nonEmpty =>
-                val nested = renderValue(item, indent + 2)
-                s"${" " * indent}-\n$nested"
-              case _ =>
-                s"${" " * indent}- ${renderValue(item, indent + 2)}"
-          }
-          .mkString("\n")
-      case ujson.Str(text) => renderString(text)
-      case ujson.Num(number) =>
-        if number.isWhole && math.abs(number) < 1e15 then number.toLong.toString
-        else number.toString
-      case ujson.Bool(flag) => flag.toString
-      case ujson.Null       => "null"
-
-  private def renderKey(key: String): String =
-    if isPlain(key) && !isReserved(key) then key
-    else renderString(key)
-
-  private def renderString(text: String): String =
-    ujson.write(ujson.Str(text))
-
-  private val PlainKey = "^[A-Za-z_][A-Za-z0-9_.-]*$".r
-
-  private def isPlain(text: String): Boolean =
-    PlainKey.matches(text)
-
-  private def isReserved(text: String): Boolean =
-    val lower = text.toLowerCase
-    lower == "true" || lower == "false" || lower == "null" || lower == "yes" || lower == "no"

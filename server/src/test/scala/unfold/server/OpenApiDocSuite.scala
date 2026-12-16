@@ -32,8 +32,39 @@ class OpenApiDocSuite extends FunSuite:
     assertEquals(statusCodes("/logout"), Set(302))
     assertEquals(statusCodes("/connect"), Set(302))
 
-  test("YAML output contains the stubbed paths"):
-    val yaml = OpenApiYaml.render(ApiEndpoints.document)
-    assert(yaml.contains("\"/api/app-info\""))
-    assert(yaml.contains("\"/api/stats\""))
-    assert(yaml.contains("\"/connect\""))
+  test("JSON output parses and contains the stubbed paths and responses"):
+    val json = ujson.read(OpenApiJson.render(ApiEndpoints.document))
+    assertEquals(json("openapi").str, "3.1.0")
+    val paths = json("paths").obj
+    assertEquals(
+      paths.keySet,
+      Set(
+        "/api/app-info",
+        "/api/csrf-token",
+        "/api/auth/status",
+        "/api/auth/logout",
+        "/api/sync/diagnostics",
+        "/api/stats",
+        "/logout",
+        "/connect"
+      )
+    )
+    assertEquals(paths("/api/stats")("get")("responses").obj.keySet, Set("301"))
+    assertEquals(paths("/logout")("get")("responses").obj.keySet, Set("302"))
+    assertEquals(paths("/connect")("get")("responses").obj.keySet, Set("302"))
+
+  test("served endpoints match the documented operations"):
+    val json = ujson.read(OpenApiJson.render(ApiEndpoints.document))
+    val methods = Set("get", "put", "post", "delete", "options", "head", "patch", "trace")
+    val documented = json("paths").obj.flatMap { case (path, item) =>
+      item.obj.keys
+        .filter(methods.contains)
+        .map(method => s"${method.toUpperCase} $path")
+    }.toSet
+    val served = ApiEndpoints.serverEndpoints.map(_.show).map { line =>
+      val beforeOutput = line.split(" -> ", 2).head
+      val method = beforeOutput.takeWhile(_ != ' ')
+      val path = beforeOutput.drop(method.length + 1).replace(" ", "")
+      s"$method $path"
+    }.toSet
+    assertEquals(served, documented)
