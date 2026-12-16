@@ -36,7 +36,7 @@ object Main:
       }
 
   private def stubsEnabled(environment: String): Boolean =
-    environment != "production"
+    environment.trim.toLowerCase == "development"
 
   private[server] def buildServer(host: String, port: Int, environment: String): NettySyncServer =
     val baseServer = NettySyncServer()

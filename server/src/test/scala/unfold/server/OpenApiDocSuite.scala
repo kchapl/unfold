@@ -82,5 +82,7 @@ class OpenApiDocSuite extends FunSuite:
 
     val staticPaths = Set("/", "/assets/main.js")
     val apiPaths = ApiEndpoints.serverEndpoints.map(_.endpoint.showPathTemplate()).toSet
-    assertEquals(paths("production"), staticPaths)
+    for disabled <- List("production", "Production", "prod", "", " test ") do
+      assertEquals(paths(disabled), staticPaths, s"stubs should be disabled for APP_ENV=$disabled")
     assertEquals(paths("development"), staticPaths ++ apiPaths)
+    assertEquals(paths(" Development "), staticPaths ++ apiPaths)

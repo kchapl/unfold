@@ -38,8 +38,8 @@ and static asset routes are outside the contract.
   `POST /api/auth/logout`, `GET /api/sync/diagnostics`, `GET /api/stats`,
   `GET /logout`, and `GET /connect`. The behavior is intentionally a stub;
   sessions, CSRF, storage, and the other endpoints arrive in later steps. The
-  stubs are registered only when `APP_ENV` is not `production`, and the CSRF
-  stub returns a random token.
+  stubs are registered only when `APP_ENV` is `development` after trimming and
+  lower-casing, and the CSRF stub returns a random token.
 - **CI check:** CI runs `sbt generateOpenApi` and
   `python3 scripts/openapi_diff.py --allow-missing`. The diff prints every
   missing operation and compares parameter names, locations, required flags,
