@@ -69,8 +69,9 @@ python3 scripts/openapi_diff.py --allow-missing
 ```
 
 `--allow-missing` permits operations that are not stubbed yet and prints them
-clearly. Extra operations and differences in parameters, request media types,
-or response codes for shared operations always fail.
+clearly. Extra operations and differences in parameter names, locations,
+required flags, schemas, request media types, or response codes for shared
+operations always fail.
 
 To compare live responses, start Flask (with `TEST_MODE=1`) on port 5057 and
 the new server on port 5055, then run:

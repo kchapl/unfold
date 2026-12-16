@@ -42,9 +42,10 @@ and static asset routes are outside the contract.
   stub returns a random token.
 - **CI check:** CI runs `sbt generateOpenApi` and
   `python3 scripts/openapi_diff.py --allow-missing`. The diff prints every
-  missing operation and compares parameters, request media types, and response
-  codes for shared operations. Extra operations and shared-operation
-  differences fail the build. At Step 3, 33 operations are reported missing.
+  missing operation and compares parameter names, locations, required flags,
+  schemas, request media types, and response codes for shared operations.
+  Extra operations and shared-operation differences fail the build. At Step 3,
+  33 operations are reported missing.
 - **Response comparison:** `scripts/compare_responses.py` replays each fixture
   against both servers over HTTP and compares status, recorded headers, media
   types, JSON bodies, and CSV bodies. The CSRF `Set-Cookie` cookie is captured

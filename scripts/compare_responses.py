@@ -73,11 +73,13 @@ class Client:
             value = response.headers.get(header)
             if value is not None:
                 headers[header.lower()] = value
-        csrf_cookies = [
-            normalize_csrf_cookie(value)
-            for value in (response.headers.get_all("Set-Cookie") or [])
-            if value.lower().startswith("csrf_token=")
-        ]
+        csrf_cookies: list[str] = []
+        csrf_cookie_tokens: list[str] = []
+        for value in response.headers.get_all("Set-Cookie") or []:
+            if value.lower().startswith("csrf_token="):
+                token = value.partition(";")[0].partition("=")[2]
+                csrf_cookie_tokens.append(token)
+                csrf_cookies.append(normalize_csrf_cookie(value))
         if csrf_cookies:
             headers["set-cookie"] = ", ".join(csrf_cookies)
         text = body_bytes.decode("utf-8", errors="replace")
@@ -91,6 +93,7 @@ class Client:
             "status": response.status,
             "mimetype": mimetype,
             "headers": headers,
+            "csrf_cookie_tokens": csrf_cookie_tokens,
             "body": parsed if parsed is not None else text,
             "raw_text": text,
         }
@@ -130,6 +133,20 @@ def normalize_csrf_cookie(header: str) -> str:
         attrs = sorted(part.strip() for part in attributes.split(";") if part.strip())
         return "; ".join([normalized_value, *attrs])
     return header
+
+
+def check_csrf_cookie_body(
+    response: dict[str, Any], label: str, differences: list[str]
+) -> None:
+    body = response.get("body")
+    if not isinstance(body, dict) or "csrf_token" not in body:
+        return
+    tokens = response.get("csrf_cookie_tokens") or []
+    if not tokens:
+        return
+    body_token = body.get("csrf_token")
+    if isinstance(body_token, str) and body_token not in tokens:
+        differences.append(f"{label} csrf_token body does not match csrf_token cookie")
 
 
 def json_type_name(value: Any) -> str:
@@ -272,6 +289,9 @@ def compare_case(
             differences.append(
                 f"{header} flask={flask['headers'].get(header)!r} new={new['headers'].get(header)!r}"
             )
+
+    check_csrf_cookie_body(flask, "Flask", differences)
+    check_csrf_cookie_body(new, "New", differences)
 
     mimetype = recorded.get("mimetype", "")
     if mimetype:

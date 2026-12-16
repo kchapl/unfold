@@ -13,6 +13,7 @@ failing; extra operations and differences in shared operations still fail.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -50,12 +51,20 @@ def operations(document: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]
     return result
 
 
-def parameter_keys(operation: dict[str, Any]) -> set[tuple[str, str]]:
-    keys: set[tuple[str, str]] = set()
+def parameters(operation: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
+    result: dict[tuple[str, str], dict[str, Any]] = {}
     for parameter in operation.get("parameters") or []:
         if isinstance(parameter, dict):
-            keys.add((str(parameter.get("in", "")), str(parameter.get("name", ""))))
-    return keys
+            key = (str(parameter.get("in", "")), str(parameter.get("name", "")))
+            result[key] = {
+                "required": bool(parameter.get("required", False)),
+                "schema": parameter.get("schema"),
+            }
+    return result
+
+
+def format_parameter(value: dict[str, Any]) -> str:
+    return json.dumps(value, sort_keys=True)
 
 
 def request_content_types(operation: dict[str, Any]) -> set[str]:
@@ -106,12 +115,20 @@ def main() -> int:
         left = expected[key]
         right = actual[key]
         label = f"{method} {path}"
-        left_params, right_params = parameter_keys(left), parameter_keys(right)
-        if left_params != right_params:
+        left_params, right_params = parameters(left), parameters(right)
+        left_keys, right_keys = set(left_params), set(right_params)
+        if left_keys != right_keys:
             shared_differences.append(
-                f"{label}: parameters differ; missing={format_set(left_params - right_params)}, "
-                f"extra={format_set(right_params - left_params)}"
+                f"{label}: parameters differ; missing={format_set(left_keys - right_keys)}, "
+                f"extra={format_set(right_keys - left_keys)}"
             )
+        for key in sorted(left_keys & right_keys):
+            if left_params[key] != right_params[key]:
+                shared_differences.append(
+                    f"{label}: parameter {key[0]} {key[1]} differs; "
+                    f"snapshot={format_parameter(left_params[key])} "
+                    f"generated={format_parameter(right_params[key])}"
+                )
         left_bodies, right_bodies = request_content_types(left), request_content_types(right)
         if left_bodies != right_bodies:
             shared_differences.append(
