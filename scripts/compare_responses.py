@@ -131,6 +131,20 @@ def json_type_name(value: Any) -> str:
     return type(value).__name__
 
 
+def json_equal(left: Any, right: Any) -> bool:
+    if json_type_name(left) != json_type_name(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(
+            json_equal(left[key], right[key]) for key in left
+        )
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            json_equal(a, b) for a, b in zip(left, right)
+        )
+    return left == right
+
+
 def lookup(value: Any, parts: list[str]) -> Any:
     current = value
     for part in parts:
@@ -215,7 +229,11 @@ def compare_case(
         )
 
     expected_status = recorded["status"]
-    if new["status"] == 404 and new["mimetype"] != "application/json":
+    if (
+        new["status"] == 404
+        and new["mimetype"] != "application/json"
+        and expected_status != 404
+    ):
         return "missing", {
             "details": [
                 f"status flask={flask['status']} new=404 (not implemented on the new server)"
@@ -250,7 +268,7 @@ def compare_case(
             new_body = mask_ignored(
                 new["body"], ignored, recorded.get("body"), "New", differences
             )
-            if new_body != flask_body:
+            if not json_equal(new_body, flask_body):
                 differences.append(
                     "body differs: "
                     f"flask={preview(flask_body)} new={preview(new_body)}"
