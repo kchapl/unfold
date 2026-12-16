@@ -59,7 +59,10 @@ private[server] object OpenApiJson:
         ujson.Obj.from(productFields(product).map { case (name, fieldValue) =>
           name -> toJson(fieldValue)
         })
-      case other => ujson.Str(other.toString)
+      case other =>
+        throw new IllegalArgumentException(
+          s"Unsupported OpenAPI value type: ${other.getClass.getName}"
+        )
 
   private def productFields(product: Product): List[(String, Any)] =
     product.productElementNames

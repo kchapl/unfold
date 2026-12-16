@@ -61,11 +61,9 @@ class OpenApiDocSuite extends FunSuite:
         .filter(methods.contains)
         .map(method => s"${method.toUpperCase} $path")
     }.toSet
-    val served = ApiEndpoints.serverEndpoints.map(_.show).map { line =>
-      val beforeOutput = line.split(" -> ", 2).head
-      val method = beforeOutput.takeWhile(_ != ' ')
-      val path = beforeOutput.drop(method.length + 1).replace(" ", "")
-      s"$method $path"
+    val served = ApiEndpoints.serverEndpoints.map { endpoint =>
+      val method = endpoint.method.map(_.method).getOrElse("")
+      s"$method ${endpoint.showPathTemplate()}"
     }.toSet
     assertEquals(served, documented)
 
