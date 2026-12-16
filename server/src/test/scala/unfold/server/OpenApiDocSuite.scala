@@ -74,6 +74,13 @@ class OpenApiDocSuite extends FunSuite:
     assertEquals(second.length, 64)
     assertNotEquals(first, second)
 
-  test("stub endpoints are disabled in production"):
-    assert(!Main.stubsEnabled("production"))
-    assert(Main.stubsEnabled("development"))
+  test("server registers stubs only outside production"):
+    def paths(environment: String): Set[String] =
+      Main.buildServer("127.0.0.1", 0, environment).serverEndpoints
+        .map(_.endpoint.showPathTemplate())
+        .toSet
+
+    val staticPaths = Set("/", "/assets/main.js")
+    val apiPaths = ApiEndpoints.serverEndpoints.map(_.endpoint.showPathTemplate()).toSet
+    assertEquals(paths("production"), staticPaths)
+    assertEquals(paths("development"), staticPaths ++ apiPaths)
