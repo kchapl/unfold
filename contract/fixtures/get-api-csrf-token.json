@@ -20,9 +20,11 @@
       "response": {
         "status": 200,
         "mimetype": "application/json",
-        "headers": {},
+        "headers": {
+          "set-cookie": "csrf_token=<token>; Path=/; SameSite=Lax"
+        },
         "body": {
-          "csrf_token": "ca8ade0106600d31a4df02c3ab981e67ea6324e14be96c7b14e682600cce6936"
+          "csrf_token": "1940282665f2b3da25994eb621e9f0db5e2e7f772409c4f0a923432c42cc74e2"
         }
       },
       "ignore": [

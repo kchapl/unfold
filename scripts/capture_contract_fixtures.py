@@ -199,12 +199,27 @@ def send(client: Any, entry: dict[str, Any]) -> Any:
     return getattr(client, method)(entry["path"], **kwargs)
 
 
+def normalize_csrf_cookie(header: str) -> str:
+    value, sep, attributes = header.partition(";")
+    name, equals, token = value.partition("=")
+    if equals and name.strip().lower() == "csrf_token" and token:
+        return f"{name}=<token>{sep}{attributes}"
+    return header
+
+
 def record_response(response: Any) -> dict[str, Any]:
     headers: dict[str, str] = {}
     for header in ("Location", "Content-Disposition", "Cache-Control"):
         value = response.headers.get(header)
         if value is not None:
             headers[header.lower()] = value
+    csrf_cookies = [
+        normalize_csrf_cookie(value)
+        for value in response.headers.getlist("Set-Cookie")
+        if value.lower().startswith("csrf_token=")
+    ]
+    if csrf_cookies:
+        headers["set-cookie"] = ", ".join(csrf_cookies)
     mimetype = response.mimetype
     text = response.get_data(as_text=True)
     if mimetype == "application/json":

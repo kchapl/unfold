@@ -73,6 +73,13 @@ class Client:
             value = response.headers.get(header)
             if value is not None:
                 headers[header.lower()] = value
+        csrf_cookies = [
+            normalize_csrf_cookie(value)
+            for value in (response.headers.get_all("Set-Cookie") or [])
+            if value.lower().startswith("csrf_token=")
+        ]
+        if csrf_cookies:
+            headers["set-cookie"] = ", ".join(csrf_cookies)
         text = body_bytes.decode("utf-8", errors="replace")
         parsed: Any = None
         if mimetype == "application/json" and text:
@@ -113,6 +120,14 @@ def encode_multipart(multipart: dict[str, Any]) -> tuple[bytes, str]:
 
 _MISSING = object()
 _IGNORED = "<ignored>"
+
+
+def normalize_csrf_cookie(header: str) -> str:
+    value, sep, attributes = header.partition(";")
+    name, equals, token = value.partition("=")
+    if equals and name.strip().lower() == "csrf_token" and token:
+        return f"{name}=<token>{sep}{attributes}"
+    return header
 
 
 def json_type_name(value: Any) -> str:
@@ -258,10 +273,17 @@ def compare_case(
             )
 
     mimetype = recorded.get("mimetype", "")
+    if mimetype:
+        if flask["mimetype"] != mimetype:
+            differences.append(
+                f"Flask content type {flask['mimetype'] or '(none)'} does not match recorded {mimetype}"
+            )
+        if new["mimetype"] != mimetype:
+            differences.append(
+                f"content type flask={mimetype} new={new['mimetype'] or '(none)'}"
+            )
     if mimetype == "application/json":
-        if new["mimetype"] != "application/json":
-            differences.append(f"content type flask=application/json new={new['mimetype'] or '(none)'}")
-        else:
+        if flask["mimetype"] == mimetype and new["mimetype"] == mimetype:
             flask_body = mask_ignored(
                 flask["body"], ignored, recorded.get("body"), "Flask", differences
             )
@@ -274,14 +296,6 @@ def compare_case(
                     f"flask={preview(flask_body)} new={preview(new_body)}"
                 )
     elif mimetype == "text/csv":
-        if flask["mimetype"] != mimetype:
-            differences.append(
-                f"Flask content type {flask['mimetype'] or '(none)'} does not match recorded {mimetype}"
-            )
-        if new["mimetype"] != mimetype:
-            differences.append(
-                f"content type flask={mimetype} new={new['mimetype'] or '(none)'}"
-            )
         if new["raw_text"] != flask["raw_text"]:
             differences.append(
                 f"CSV body differs: flask={preview(flask['raw_text'])} new={preview(new['raw_text'])}"
