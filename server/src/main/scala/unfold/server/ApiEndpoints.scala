@@ -9,6 +9,9 @@ import sttp.tapir.json.upickle.jsonBody
 import sttp.tapir.server.ServerEndpoint
 import upickle.default.{ReadWriter, macroRW}
 
+import java.security.SecureRandom
+import java.util.HexFormat
+
 private[server] object ApiEndpoints:
   private case class AppInfoResponse(version: String)
   private object AppInfoResponse:
@@ -43,6 +46,13 @@ private[server] object ApiEndpoints:
   private object OkResponse:
     given ReadWriter[OkResponse] = macroRW
     given Schema[OkResponse] = Schema.derived
+
+  private val tokenRandom = new SecureRandom()
+
+  private[server] def generateCsrfToken(): String =
+    val bytes = new Array[Byte](32)
+    tokenRandom.nextBytes(bytes)
+    HexFormat.of().formatHex(bytes)
 
   private val appInfoEndpoint =
     endpoint.get
@@ -100,7 +110,7 @@ private[server] object ApiEndpoints:
       appInfoEndpoint.handleSuccess(_ =>
         AppInfoResponse(sys.env.getOrElse("APP_VERSION", "dev"))
       ),
-      csrfTokenEndpoint.handleSuccess(_ => CsrfTokenResponse("stub-csrf-token")),
+      csrfTokenEndpoint.handleSuccess(_ => CsrfTokenResponse(generateCsrfToken())),
       authStatusEndpoint.handleSuccess(_ =>
         AuthStatusResponse(
           is_authenticated = false,

@@ -68,3 +68,14 @@ class OpenApiDocSuite extends FunSuite:
       s"$method $path"
     }.toSet
     assertEquals(served, documented)
+
+  test("CSRF stub tokens are random and non-empty"):
+    val first = ApiEndpoints.generateCsrfToken()
+    val second = ApiEndpoints.generateCsrfToken()
+    assertEquals(first.length, 64)
+    assertEquals(second.length, 64)
+    assertNotEquals(first, second)
+
+  test("stub endpoints are disabled in production"):
+    assert(!Main.stubsEnabled("production"))
+    assert(Main.stubsEnabled("development"))

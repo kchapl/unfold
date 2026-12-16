@@ -35,13 +35,20 @@ object Main:
         resourceText("/public/assets/main.js").getOrElse("")
       }
 
+  private[server] def stubsEnabled(environment: String): Boolean =
+    environment != "production"
+
   def main(args: Array[String]): Unit =
     val host = sys.env.getOrElse("HOST", "127.0.0.1")
     val port = sys.env.get("PORT").flatMap(_.toIntOption).getOrElse(5055)
-    NettySyncServer()
+    val baseServer = NettySyncServer()
       .host(host)
       .port(port)
       .addEndpoint(indexEndpoint)
       .addEndpoint(bundleEndpoint)
-      .addEndpoints(ApiEndpoints.serverEndpoints)
-      .startAndWait()
+    val appEnv = sys.env.getOrElse("APP_ENV", "development")
+    // Step 3 API stubs are placeholders; do not expose them in production.
+    val server =
+      if stubsEnabled(appEnv) then baseServer.addEndpoints(ApiEndpoints.serverEndpoints)
+      else baseServer
+    server.startAndWait()
