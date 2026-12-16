@@ -18,7 +18,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install contract script dependencies
+        run: python3 -m pip install pyyaml
       - name: Build and test
         run: sbt dependencyAudit test server/assembly
       - name: Smoke test the assembled server
         run: ./scripts/smoke-server.sh
+      - name: Check generated OpenAPI against the contract snapshot
+        run: |
+          sbt generateOpenApi
+          python3 scripts/openapi_diff.py --allow-missing

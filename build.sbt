@@ -23,7 +23,14 @@ val waypointVersion = "9.0.0"
 val scalajsDomVersion = "2.8.1"
 
 val commonSettings = Seq(
-  scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked")
+  scalacOptions ++= Seq(
+    "-deprecation",
+    "-feature",
+    "-unchecked",
+    "-Wunused:all",
+    "-Wvalue-discard",
+    "-Wnonunit-statement"
+  )
 )
 
 lazy val shared = crossProject(JVMPlatform, JSPlatform)
@@ -73,6 +80,7 @@ lazy val server = project
       "com.softwaremill.sttp.tapir" %% "tapir-core" % tapirVersion,
       "com.softwaremill.sttp.tapir" %% "tapir-netty-server-sync" % tapirVersion,
       "com.softwaremill.sttp.tapir" %% "tapir-json-upickle" % tapirVersion,
+      "com.softwaremill.sttp.tapir" %% "tapir-openapi-docs" % tapirVersion,
       "com.softwaremill.ox" %% "core" % oxVersion,
       "org.scalikejdbc" %% "scalikejdbc" % scalikejdbcVersion,
       "com.zaxxer" % "HikariCP" % hikariVersion,
@@ -122,6 +130,7 @@ lazy val mcp = project
   )
 
 val dependencyAudit = taskKey[Unit]("Check dependencies against ADR-0007.")
+val generateOpenApi = taskKey[Unit]("Generate OpenAPI YAML from the Tapir endpoint definitions.")
 
 lazy val root = project
   .in(file("."))
@@ -130,6 +139,12 @@ lazy val root = project
     commonSettings,
     name := "unfold",
     publish / skip := true,
+    generateOpenApi := Def.taskDyn {
+      val output = ((server / Compile / target).value / "openapi.yaml").getAbsolutePath
+      Def.task {
+        (server / Compile / runMain).toTask(" unfold.server.GenerateOpenApi " + output).value
+      }
+    }.value,
     dependencyAudit := {
       val sharedJvmReport = (shared.jvm / update).value
       val sharedJsReport = (shared.js / update).value
@@ -180,4 +195,4 @@ lazy val root = project
   )
 
 addCommandAlias("serve", ";server/run")
-addCommandAlias("ci", ";dependencyAudit;test;server/assembly")
+addCommandAlias("ci", ";dependencyAudit;generateOpenApi;test;server/assembly")

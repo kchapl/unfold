@@ -1,0 +1,53 @@
+{
+  "endpoint": "GET /api/sync/diagnostics",
+  "cases": [
+    {
+      "name": "unauthenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/sync/diagnostics"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "status": "unauthenticated",
+          "storage": "unauthenticated"
+        }
+      }
+    },
+    {
+      "name": "authorised",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/sync/diagnostics"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "status": "ok",
+          "storage": "memory"
+        }
+      }
+    }
+  ]
+}

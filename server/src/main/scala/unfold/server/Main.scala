@@ -43,4 +43,5 @@ object Main:
       .port(port)
       .addEndpoint(indexEndpoint)
       .addEndpoint(bundleEndpoint)
+      .addEndpoints(ApiEndpoints.serverEndpoints)
       .startAndWait()

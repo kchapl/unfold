@@ -1,0 +1,62 @@
+# ADR-0015: OpenAPI generation and contract tooling
+
+- Status: Accepted
+- Date: 2026-12-16
+
+## Context
+
+Step 3 freezes the API contract before Scala endpoints exist. The contract has
+three parts: an OpenAPI snapshot generated from the reference Flask app,
+recorded request/response fixtures, and tooling that compares the snapshot and
+live responses with the new Tapir server.
+
+Flask does not emit OpenAPI directly. The snapshot is derived from Flask's route
+table plus schemas written in `scripts/generate_flask_openapi.py`; the script
+fails when the route table and schema table disagree. The snapshot is
+`contract/openapi.yaml` (OpenAPI 3.1.0, 41 operations, 40 schemas). SPA shell
+and static asset routes are outside the contract.
+
+## Decision
+
+- **Snapshot and fixture capture:** `scripts/generate_flask_openapi.py` and
+  `scripts/capture_contract_fixtures.py` run with the reference checkout's
+  Python virtualenv so they can import the Flask app. Fixtures in
+  `contract/fixtures/` hold one file per operation with setup steps, request,
+  response, field ignores, and a `parity` flag for cases that need stubbed
+  providers, background jobs, or a session the `TEST_MODE` harness cannot
+  reproduce.
+- **Tapir OpenAPI:** `tapir-openapi-docs` 1.14.3 is added to `server`. It is
+  part of the Tapir family already used for endpoints and has no Circe or Cats
+  dependency.
+- **YAML output without Circe:** `openapi-circe-yaml` is not used. It pulls
+  Circe into `server`, which would break the dependency policy in
+  [ADR-0007](0007-library-policy.md). `OpenApiYaml` converts Tapir's OpenAPI
+  model through uPickle's `ujson` AST and writes the small YAML subset the
+  document needs.
+- **Stubs at Step 3:** `ApiEndpoints` defines the first eight Tapir endpoints:
+  `GET /api/app-info`, `GET /api/csrf-token`, `GET /api/auth/status`,
+  `POST /api/auth/logout`, `GET /api/sync/diagnostics`, `GET /api/stats`,
+  `GET /logout`, and `GET /connect`. The behavior is intentionally a stub;
+  sessions, CSRF, storage, and the other endpoints arrive in later steps.
+- **CI check:** CI runs `sbt generateOpenApi` and
+  `python3 scripts/openapi_diff.py --allow-missing`. The diff prints every
+  missing operation and compares parameters, request media types, and response
+  codes for shared operations. Extra operations and shared-operation
+  differences fail the build. At Step 3, 33 operations are reported missing.
+- **Response comparison:** `scripts/compare_responses.py` replays each fixture
+  against both servers over HTTP and compares status, redirect `Location`, JSON
+  bodies (with recorded field ignores), and CSV bodies. It reports missing
+  operations separately from other differences. It is expected to fail until
+  the endpoints and test harness are ported.
+
+System Python 3.13 with PyYAML 6 runs the diff and parity scripts. No Node
+dependency is needed for the contract scripts.
+
+## Consequences
+
+- The contract snapshot and fixtures are the reference for later endpoint
+  implementation.
+- The `openapi_diff.py` allow-missing mode is temporary; remove that flag when
+  all operations exist.
+- Regenerating the snapshot or fixtures requires the reference virtualenv; CI
+  only needs PyYAML for the diff check.

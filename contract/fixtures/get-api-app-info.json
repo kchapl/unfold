@@ -1,0 +1,30 @@
+{
+  "endpoint": "GET /api/app-info",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/app-info"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "version": "dev"
+        }
+      }
+    }
+  ]
+}

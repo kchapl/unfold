@@ -1,0 +1,55 @@
+{
+  "endpoint": "GET /api/auth/status",
+  "cases": [
+    {
+      "name": "unauthorised",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/status"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "google_client_id": "dummy-client-id",
+          "is_authenticated": false,
+          "user": null
+        }
+      }
+    },
+    {
+      "name": "authorised",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/status"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "google_client_id": "dummy-client-id",
+          "is_authenticated": true,
+          "user": null
+        }
+      }
+    }
+  ]
+}

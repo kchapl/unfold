@@ -1,0 +1,133 @@
+package unfold.server
+
+import sttp.apispec.openapi.OpenAPI
+import sttp.model.StatusCode
+import sttp.shared.Identity
+import sttp.tapir.*
+import sttp.tapir.docs.openapi.OpenAPIDocsInterpreter
+import sttp.tapir.json.upickle.jsonBody
+import sttp.tapir.server.ServerEndpoint
+import upickle.default.{ReadWriter, macroRW}
+
+private[server] object ApiEndpoints:
+  private case class AppInfoResponse(version: String)
+  private object AppInfoResponse:
+    given ReadWriter[AppInfoResponse] = macroRW
+    given Schema[AppInfoResponse] = Schema.derived
+
+  private case class CsrfTokenResponse(csrf_token: String)
+  private object CsrfTokenResponse:
+    given ReadWriter[CsrfTokenResponse] = macroRW
+    given Schema[CsrfTokenResponse] = Schema.derived
+
+  private case class AuthUserResponse(id: String, email: String, name: String)
+  private object AuthUserResponse:
+    given ReadWriter[AuthUserResponse] = macroRW
+    given Schema[AuthUserResponse] = Schema.derived
+
+  private case class AuthStatusResponse(
+      is_authenticated: Boolean,
+      user: Option[AuthUserResponse],
+      google_client_id: String
+  )
+  private object AuthStatusResponse:
+    given ReadWriter[AuthStatusResponse] = macroRW
+    given Schema[AuthStatusResponse] = Schema.derived
+
+  private case class SyncDiagnosticsResponse(status: String, storage: String)
+  private object SyncDiagnosticsResponse:
+    given ReadWriter[SyncDiagnosticsResponse] = macroRW
+    given Schema[SyncDiagnosticsResponse] = Schema.derived
+
+  private case class OkResponse(ok: Boolean)
+  private object OkResponse:
+    given ReadWriter[OkResponse] = macroRW
+    given Schema[OkResponse] = Schema.derived
+
+  private val appInfoEndpoint =
+    endpoint.get
+      .in("api" / "app-info")
+      .out(jsonBody[AppInfoResponse])
+      .tag("app-info")
+
+  private val csrfTokenEndpoint =
+    endpoint.get
+      .in("api" / "csrf-token")
+      .out(jsonBody[CsrfTokenResponse])
+      .tag("auth")
+
+  private val authStatusEndpoint =
+    endpoint.get
+      .in("api" / "auth" / "status")
+      .out(jsonBody[AuthStatusResponse])
+      .tag("auth")
+
+  private val authLogoutEndpoint =
+    endpoint.post
+      .in("api" / "auth" / "logout")
+      .out(jsonBody[OkResponse])
+      .tag("auth")
+
+  private val syncDiagnosticsEndpoint =
+    endpoint.get
+      .in("api" / "sync" / "diagnostics")
+      .out(jsonBody[SyncDiagnosticsResponse])
+      .tag("stats")
+
+  private val statsRedirectEndpoint =
+    endpoint.get
+      .in("api" / "stats")
+      .out(statusCode(StatusCode.MovedPermanently))
+      .out(header("Location", "/api/dashboard"))
+      .tag("stats")
+
+  private val logoutRedirectEndpoint =
+    endpoint.get
+      .in("logout")
+      .out(statusCode(StatusCode.Found))
+      .out(header("Location", "/"))
+      .tag("auth")
+
+  private val connectRedirectEndpoint =
+    endpoint.get
+      .in("connect")
+      .out(statusCode(StatusCode.Found))
+      .out(header("Location", "/"))
+      .tag("spa")
+
+  private val endpoints: List[Endpoint[?, ?, ?, ?, ?]] =
+    List(
+      appInfoEndpoint,
+      csrfTokenEndpoint,
+      authStatusEndpoint,
+      authLogoutEndpoint,
+      syncDiagnosticsEndpoint,
+      statsRedirectEndpoint,
+      logoutRedirectEndpoint,
+      connectRedirectEndpoint
+    )
+
+  val serverEndpoints: List[ServerEndpoint[Any, Identity]] =
+    List(
+      appInfoEndpoint.handleSuccess(_ =>
+        AppInfoResponse(sys.env.getOrElse("APP_VERSION", "dev"))
+      ),
+      csrfTokenEndpoint.handleSuccess(_ => CsrfTokenResponse("stub-csrf-token")),
+      authStatusEndpoint.handleSuccess(_ =>
+        AuthStatusResponse(
+          is_authenticated = false,
+          user = None,
+          google_client_id = sys.env.getOrElse("GOOGLE_CLIENT_ID", "")
+        )
+      ),
+      authLogoutEndpoint.handleSuccess(_ => OkResponse(ok = true)),
+      syncDiagnosticsEndpoint.handleSuccess(_ =>
+        SyncDiagnosticsResponse(status = "unauthenticated", storage = "unauthenticated")
+      ),
+      statsRedirectEndpoint.handleSuccess(_ => ()),
+      logoutRedirectEndpoint.handleSuccess(_ => ()),
+      connectRedirectEndpoint.handleSuccess(_ => ())
+    )
+
+  def document: OpenAPI =
+    OpenAPIDocsInterpreter().toOpenAPI(endpoints, "unfold API", "0.1.0")

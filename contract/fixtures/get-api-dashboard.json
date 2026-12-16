@@ -1,0 +1,270 @@
+{
+  "endpoint": "GET /api/dashboard",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9781635575637",
+            "title": "Piranesi",
+            "author": "Susanna Clarke",
+            "publisher": "Bloomsbury Publishing",
+            "publication_year": 2020,
+            "bisac_category": "Fiction / Fantasy"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780060512750",
+            "title": "The Dispossessed",
+            "author": "Ursula K. Le Guin",
+            "publisher": "Harper & Row",
+            "publication_year": 1974,
+            "bisac_category": "Fiction / Science Fiction"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publisher": "Tor Books",
+            "publication_year": 2006,
+            "bisac_category": "Fiction / Fantasy"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/2/readings",
+          "json": {
+            "status": "Completed",
+            "start_date": "2024-03-01",
+            "end_date": "2024-03-20",
+            "rating": 5
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/reading-list/remove/2"
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/readings",
+          "json": {
+            "status": "In Progress",
+            "start_date": "2024-05-01"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/edit",
+          "json": {
+            "isbn13": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publication_year": 2006,
+            "series": "Mistborn"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "avg_pages_per_book": 0.0,
+          "avg_rating": 5.0,
+          "avg_reading_time_days": 19.0,
+          "books_this_year": 0,
+          "category_details": [
+            {
+              "count": 1,
+              "label": "Fiction",
+              "subcategories": [
+                {
+                  "count": 1,
+                  "name": "Science Fiction"
+                }
+              ]
+            }
+          ],
+          "category_distribution": [
+            {
+              "count": 1,
+              "label": "Fiction"
+            }
+          ],
+          "current_streak": 0,
+          "format_distribution": [],
+          "goal_progress_percent": 0.0,
+          "language_distribution": [],
+          "last_record_date": "2024-05-01",
+          "longest_streak": 1,
+          "max_category_count": 1,
+          "max_month_count": 1,
+          "max_year_count": 1,
+          "monthly_counts": [
+            {
+              "count": 0,
+              "index": 1,
+              "name": "Jan"
+            },
+            {
+              "count": 0,
+              "index": 2,
+              "name": "Feb"
+            },
+            {
+              "count": 1,
+              "index": 3,
+              "name": "Mar"
+            },
+            {
+              "count": 0,
+              "index": 4,
+              "name": "Apr"
+            },
+            {
+              "count": 0,
+              "index": 5,
+              "name": "May"
+            },
+            {
+              "count": 0,
+              "index": 6,
+              "name": "Jun"
+            },
+            {
+              "count": 0,
+              "index": 7,
+              "name": "Jul"
+            },
+            {
+              "count": 0,
+              "index": 8,
+              "name": "Aug"
+            },
+            {
+              "count": 0,
+              "index": 9,
+              "name": "Sep"
+            },
+            {
+              "count": 0,
+              "index": 10,
+              "name": "Oct"
+            },
+            {
+              "count": 0,
+              "index": 11,
+              "name": "Nov"
+            },
+            {
+              "count": 0,
+              "index": 12,
+              "name": "Dec"
+            }
+          ],
+          "rating_distribution": [
+            [
+              5,
+              1
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "reading_pace_annualised": 12.0,
+          "reading_pace_monthly": 1.0,
+          "status_counts": {
+            "Completed": 1,
+            "In Progress": 1
+          },
+          "top_authors": [
+            {
+              "count": 1,
+              "name": "Ursula K. Le Guin"
+            }
+          ],
+          "top_publishers": [
+            {
+              "count": 1,
+              "name": "Harper & Row"
+            }
+          ],
+          "top_series": [],
+          "total_authors": 1,
+          "total_books": 1,
+          "total_pages_read": 0,
+          "total_reading_days": 19,
+          "total_records": 2,
+          "year_comparison": {
+            "current_year": 0,
+            "percentage_change": 0.0,
+            "previous_year": 0
+          },
+          "yearly_counts": [
+            [
+              "2024",
+              1
+            ]
+          ],
+          "yearly_goal": null
+        }
+      }
+    },
+    {
+      "name": "not authenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard"
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

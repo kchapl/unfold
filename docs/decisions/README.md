@@ -13,3 +13,4 @@ continue the numbering of the reference ADRs copied to `docs/adr/`.
 | [0012](0012-mcp-oauth-in-service.md) | MCP auth: OAuth in the same service |
 | [0013](0013-server-tapir-netty-sync.md) | Web server: Tapir on Netty Sync |
 | [0014](0014-build-dependencies.md) | Step 2 build dependencies |
+| [0015](0015-openapi-contract-tooling.md) | OpenAPI generation and contract tooling |

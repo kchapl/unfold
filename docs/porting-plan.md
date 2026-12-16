@@ -13,14 +13,18 @@ of steps with a clear finish line for each step.
 
 ## Current position
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-16.
 
 - **Step 1:** Done on 2026-12-15.
 - **Step 2:** Done on 2026-12-15. Commit `6c8dd38`. Local checks pass and the
   GitHub Actions [CI run
   49657923782](https://github.com/kchapl/unfold/actions/runs/49657923782)
   passed.
-- **Next:** Step 3, Freeze the API contract.
+- **Step 3:** Done on 2026-12-16. The Flask OpenAPI snapshot, 41 endpoint
+  fixture files, Tapir OpenAPI generation, OpenAPI diff check, and response
+  comparison script are in place. The generated document currently stubs eight
+  operations; the diff reports the other 33 as missing.
+- **Next:** Step 4, Port `shared`.
 
 ## Rules that hold for every step
 
@@ -194,6 +198,15 @@ exists.
 
 **Done when:** the snapshot and fixtures are committed, the diff scripts run,
 and their output names what is still missing.
+
+**Status:** Done on 2026-12-16. `contract/openapi.yaml` records 41 operations
+and 40 schemas; `contract/fixtures/` records 117 request/response pairs across
+the 41 endpoints. `sbt generateOpenApi` emits the Tapir document for the eight
+stub endpoints, and `python3 scripts/openapi_diff.py --allow-missing` passes
+while listing the 33 missing operations. `scripts/compare_responses.py` lists
+the missing operations and session-dependent differences until the endpoints
+and test harness are ported. CI runs the OpenAPI diff check. See
+[ADR-0015](decisions/0015-openapi-contract-tooling.md).
 
 ### Step 4. Port `shared`
 

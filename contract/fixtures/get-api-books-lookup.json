@@ -1,0 +1,158 @@
+{
+  "endpoint": "GET /api/books/lookup",
+  "cases": [
+    {
+      "name": "test isbn",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/lookup?isbn=9780000000000"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "author": "Test Author",
+          "isbn13": "9780000000000",
+          "title": "Test Book"
+        }
+      }
+    },
+    {
+      "name": "missing isbn",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/lookup"
+      },
+      "response": {
+        "status": 400,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "isbn query parameter is required"
+        }
+      }
+    },
+    {
+      "name": "provider answer",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/lookup?isbn=9780306406157"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "author": "Jane Doe",
+          "authors": [
+            "Jane Doe"
+          ],
+          "bisac_category": "Fiction / General",
+          "bisac_main_category": "FICTION",
+          "bisac_sub_category": "General",
+          "cover_url": "https://example.com/cover.jpg",
+          "description": "A book from a provider.",
+          "edition": null,
+          "isbn13": "9780306406157",
+          "language": "eng",
+          "page_count": 240,
+          "physical_format": "Paperback",
+          "publication_year": 2015,
+          "publish_date": "Sep 08, 2015",
+          "publisher": "Example Press",
+          "subjects": [
+            {
+              "category": "Fiction / General",
+              "main": "FICTION",
+              "sub": "General"
+            }
+          ],
+          "subtitle": null,
+          "thumbnail_url": "https://example.com/thumb.jpg",
+          "title": "Example Book"
+        }
+      },
+      "parity": false,
+      "note": "Recorded with a stubbed provider answer."
+    },
+    {
+      "name": "provider failure",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/lookup?isbn=9780306406157"
+      },
+      "response": {
+        "status": 502,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Lookup failed"
+        }
+      },
+      "parity": false,
+      "note": "Recorded with a stubbed provider that raises an error."
+    },
+    {
+      "name": "not authenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/lookup?isbn=9780000000000"
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

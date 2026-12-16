@@ -1,0 +1,33 @@
+{
+  "endpoint": "GET /api/csrf-token",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/csrf-token"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "csrf_token": "ca8ade0106600d31a4df02c3ab981e67ea6324e14be96c7b14e682600cce6936"
+        }
+      },
+      "ignore": [
+        "csrf_token"
+      ]
+    }
+  ]
+}

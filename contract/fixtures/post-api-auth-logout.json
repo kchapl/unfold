@@ -1,0 +1,30 @@
+{
+  "endpoint": "POST /api/auth/logout",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/logout"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    }
+  ]
+}

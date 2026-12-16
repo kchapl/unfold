@@ -1,0 +1,136 @@
+{
+  "endpoint": "GET /api/books/matches",
+  "cases": [
+    {
+      "name": "missing title",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/matches"
+      },
+      "response": {
+        "status": 400,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "title query parameter is required"
+        }
+      }
+    },
+    {
+      "name": "provider answer",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/matches?title=Dune&author=Frank+Herbert"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "books": [
+            {
+              "author": "Frank Herbert",
+              "authors": [
+                "Frank Herbert"
+              ],
+              "cover_url": "https://example.com/dune.jpg",
+              "description": null,
+              "isbn13": "9780441013593",
+              "publication_year": 1965,
+              "publisher": "Chilton Books",
+              "subjects": [],
+              "subtitle": null,
+              "thumbnail_url": "https://example.com/dune.jpg",
+              "title": "Dune"
+            },
+            {
+              "author": "Frank Herbert",
+              "authors": [
+                "Frank Herbert"
+              ],
+              "cover_url": null,
+              "description": null,
+              "isbn13": "9780593098233",
+              "publication_year": 1969,
+              "publisher": "G. P. Putnam's Sons",
+              "subjects": [],
+              "subtitle": null,
+              "thumbnail_url": null,
+              "title": "Dune Messiah"
+            }
+          ]
+        }
+      },
+      "parity": false,
+      "note": "Recorded with a stubbed provider answer."
+    },
+    {
+      "name": "provider failure",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/matches?title=Dune"
+      },
+      "response": {
+        "status": 502,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Lookup failed"
+        }
+      },
+      "parity": false,
+      "note": "Recorded with a stubbed provider that raises an error."
+    },
+    {
+      "name": "not authenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/matches?title=Dune"
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    }
+  ]
+}
