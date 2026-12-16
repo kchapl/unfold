@@ -123,10 +123,12 @@ _IGNORED = "<ignored>"
 
 
 def normalize_csrf_cookie(header: str) -> str:
-    value, sep, attributes = header.partition(";")
+    value, _, attributes = header.partition(";")
     name, equals, token = value.partition("=")
-    if equals and name.strip().lower() == "csrf_token" and token:
-        return f"{name}=<token>{sep}{attributes}"
+    if equals and name.strip().lower() == "csrf_token":
+        normalized_value = f"{name}=<token>" if token else value
+        attrs = sorted(part.strip() for part in attributes.split(";") if part.strip())
+        return "; ".join([normalized_value, *attrs])
     return header
 
 
@@ -222,15 +224,16 @@ def compare_case(
     flask_client = Client(flask_url)
     new_client = Client(new_url)
     setup = case.get("setup") or []
-    setup_failures: list[str] = []
     for index, step in enumerate(setup, 1):
         for label, client in (("Flask", flask_client), ("New", new_client)):
             response = client.send(step)
             if response["status"] >= 400:
-                setup_failures.append(
-                    f"setup step {index} {label} {step['method']} {step['path']} "
-                    f"returned {response['status']}"
-                )
+                return "blocked", {
+                    "details": [
+                        f"setup step {index} {label} {step['method']} {step['path']} "
+                        f"returned {response['status']}"
+                    ]
+                }
 
     flask = flask_client.send(case["request"])
     new = new_client.send(case["request"])
@@ -256,8 +259,6 @@ def compare_case(
             "flask": flask,
             "new": new,
         }
-    if setup_failures:
-        return "blocked", {"details": setup_failures, "flask": flask, "new": new}
     if new["status"] != expected_status:
         differences.append(f"status flask={flask['status']} new={new['status']}")
 

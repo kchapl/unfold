@@ -203,9 +203,10 @@ and their output names what is still missing.
 and 40 schemas; `contract/fixtures/` records 117 request/response pairs across
 the 41 endpoints. `sbt generateOpenApi` emits the Tapir document for the eight
 stub endpoints, and `python3 scripts/openapi_diff.py --allow-missing` passes
-while listing the 33 missing operations. `scripts/compare_responses.py` lists
-the missing operations and session-dependent differences until the endpoints
-and test harness are ported. CI runs the OpenAPI diff check. See
+while listing the 33 missing operations. `scripts/compare_responses.py` reports
+the cases blocked by the missing test harness and response differences until
+the endpoints and test harness are ported; the OpenAPI diff lists all missing
+operations. CI runs the OpenAPI diff check. See
 [ADR-0015](decisions/0015-openapi-contract-tooling.md).
 
 ### Step 4. Port `shared`

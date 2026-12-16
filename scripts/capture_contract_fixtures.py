@@ -200,10 +200,12 @@ def send(client: Any, entry: dict[str, Any]) -> Any:
 
 
 def normalize_csrf_cookie(header: str) -> str:
-    value, sep, attributes = header.partition(";")
+    value, _, attributes = header.partition(";")
     name, equals, token = value.partition("=")
-    if equals and name.strip().lower() == "csrf_token" and token:
-        return f"{name}=<token>{sep}{attributes}"
+    if equals and name.strip().lower() == "csrf_token":
+        normalized_value = f"{name}=<token>" if token else value
+        attrs = sorted(part.strip() for part in attributes.split(";") if part.strip())
+        return "; ".join([normalized_value, *attrs])
     return header
 
 

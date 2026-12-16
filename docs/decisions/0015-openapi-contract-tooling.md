@@ -49,10 +49,10 @@ and static asset routes are outside the contract.
   against both servers over HTTP and compares status, recorded headers, media
   types, JSON bodies, and CSV bodies. The CSRF `Set-Cookie` cookie is captured
   with its token masked so its name and attributes are still checked. Ignored
-  fields must still exist with the recorded JSON type. Cases whose setup fails
-  are reported as blocked. It reports missing operations separately from other
-  differences. It is expected to fail until the endpoints and test harness are
-  ported.
+  fields must still exist with the recorded JSON type. Replay stops immediately
+  and reports the case as blocked when a setup step fails. Missing operations
+  are reported separately from other differences. It is expected to fail until
+  the endpoints and test harness are ported.
 
 System Python 3.13 with PyYAML 6 runs the diff and parity scripts. No Node
 dependency is needed for the contract scripts.

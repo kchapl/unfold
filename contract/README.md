@@ -82,5 +82,7 @@ python3 scripts/compare_responses.py \
 ```
 
 At Step 3 the new server only stubs eight endpoints and has no test harness, so
-the script reports the missing operations and the session-dependent
-differences. That output is expected until later steps implement them.
+the script reports most cases as blocked by missing setup and lists missing
+operations from cases that need no setup. The OpenAPI diff lists all missing
+operations. Response differences are expected until later steps implement
+them.
