@@ -501,7 +501,10 @@ def json_response(description: str, schema: dict[str, Any]) -> dict[str, Any]:
 def redirect_response(description: str, location: str) -> dict[str, Any]:
     return {
         "description": description,
-        "headers": {"Location": {"schema": {"type": "string", "example": location}}},
+        "headers": {
+            "Location": {"required": True, "schema": {"type": "string", "example": location}}
+        },
+        "content": {"text/html": {"schema": {"type": "string"}}},
     }
 
 

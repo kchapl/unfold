@@ -71,10 +71,11 @@ python3 scripts/openapi_diff.py --allow-missing
 `--allow-missing` permits operations that are not stubbed yet and prints them
 clearly. Extra operations and differences in parameter names, locations,
 required flags, schemas, request and response media types, request body
-required flags, or response codes for shared operations always fail. The diff
-resolves `$ref` values and compares request and response schemas. It ignores
-annotation-only keys such as `title` and `description`, and
-`additionalProperties`, which Tapir does not emit.
+required flags, response codes, response headers, security requirements,
+referenced security schemes, or response codes for shared operations always
+fail. The diff resolves `$ref` values and compares request and response
+schemas. It ignores annotation-only keys such as `title` and `description`,
+and `additionalProperties`, which Tapir does not emit.
 
 To compare live responses, start Flask (with `TEST_MODE=1`) on port 5057 and
 the new server on port 5055, then run:

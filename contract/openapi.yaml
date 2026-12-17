@@ -877,9 +877,14 @@ paths:
           description: Redirect to /api/dashboard
           headers:
             Location:
+              required: true
               schema:
                 type: string
                 example: /api/dashboard
+          content:
+            text/html:
+              schema:
+                type: string
   /api/sync/diagnostics:
     get:
       summary: Report storage liveness and sign-in state
@@ -915,9 +920,14 @@ paths:
             /api/)
           headers:
             Location:
+              required: true
               schema:
                 type: string
                 example: /books?job_id={job_id}
+          content:
+            text/html:
+              schema:
+                type: string
         '400': *id002
         '403': *id003
         '500':
@@ -942,9 +952,14 @@ paths:
           description: Redirect to the home page
           headers:
             Location:
+              required: true
               schema:
                 type: string
                 example: /
+          content:
+            text/html:
+              schema:
+                type: string
   /logout:
     get:
       summary: Clear the current session and redirect to the home page
@@ -955,9 +970,14 @@ paths:
           description: Redirect to the home page
           headers:
             Location:
+              required: true
               schema:
                 type: string
                 example: /
+          content:
+            text/html:
+              schema:
+                type: string
   /stats/backfill-categories:
     get:
       summary: Queue the category backfill and redirect to the dashboard
@@ -969,9 +989,14 @@ paths:
             /api/)
           headers:
             Location:
+              required: true
               schema:
                 type: string
                 example: /dashboard?job_id={job_id}
+          content:
+            text/html:
+              schema:
+                type: string
       security:
       - sessionCookie: []
   /test/connect:
@@ -984,9 +1009,14 @@ paths:
           description: Redirect to the home page
           headers:
             Location:
+              required: true
               schema:
                 type: string
                 example: /
+          content:
+            text/html:
+              schema:
+                type: string
   /test/disconnect:
     get:
       summary: Sign out the test reader on the TEST_MODE harness
@@ -997,9 +1027,14 @@ paths:
           description: Redirect to the home page
           headers:
             Location:
+              required: true
               schema:
                 type: string
                 example: /
+          content:
+            text/html:
+              schema:
+                type: string
   /test/reset:
     post:
       summary: Reset the test store and sign out the test reader

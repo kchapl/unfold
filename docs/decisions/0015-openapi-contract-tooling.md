@@ -46,7 +46,9 @@ and static asset routes are outside the contract.
   `python3 scripts/openapi_diff.py --allow-missing`. The diff prints every
   missing operation and compares parameter names, locations, required flags,
   resolved request and response schemas, request and response media types,
-  request body required flags, and response codes for shared operations.
+  response headers, security requirements and referenced schemes, request
+  body required flags, and response codes for shared operations. Redirect
+  responses document their `text/html` body, and the stubs return it.
   Extra operations and shared-operation differences fail the build. At Step 3,
   33 operations are reported missing.
 - **Response comparison:** `scripts/compare_responses.py` replays each fixture

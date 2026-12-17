@@ -155,6 +155,91 @@ def canonical_json(document: dict[str, Any], schema: Any) -> str:
     return json.dumps(canonical_schema(document, schema), sort_keys=True)
 
 
+def canonical_security(document: dict[str, Any], operation: dict[str, Any]) -> list[Any]:
+    requirements = operation.get("security")
+    if requirements is None:
+        requirements = document.get("security") or []
+    if not isinstance(requirements, list):
+        return []
+    result: list[dict[str, list[str]]] = []
+    for requirement in requirements:
+        if isinstance(requirement, dict):
+            result.append(
+                {
+                    str(name): sorted(str(scope) for scope in (scopes or []))
+                    for name, scopes in requirement.items()
+                }
+            )
+    return sorted(result, key=lambda item: json.dumps(item, sort_keys=True))
+
+
+def security_scheme_names(requirements: list[Any]) -> set[str]:
+    return {
+        name
+        for requirement in requirements
+        if isinstance(requirement, dict)
+        for name in requirement
+    }
+
+
+def security_schemes(document: dict[str, Any]) -> dict[str, Any]:
+    components = document.get("components")
+    if isinstance(components, dict) and isinstance(components.get("securitySchemes"), dict):
+        return components["securitySchemes"]
+    return {}
+
+
+def canonical_scheme(scheme: Any) -> str:
+    if isinstance(scheme, dict):
+        scheme = {key: value for key, value in scheme.items() if key != "description"}
+    return json.dumps(scheme, sort_keys=True)
+
+
+def compare_headers(
+    label: str,
+    snapshot: dict[str, Any],
+    generated: dict[str, Any],
+    left: dict[str, Any],
+    right: dict[str, Any],
+    differences: list[str],
+) -> None:
+    left_headers = left.get("headers")
+    right_headers = right.get("headers")
+    left_map = (
+        {str(name).lower(): value for name, value in left_headers.items()}
+        if isinstance(left_headers, dict)
+        else {}
+    )
+    right_map = (
+        {str(name).lower(): value for name, value in right_headers.items()}
+        if isinstance(right_headers, dict)
+        else {}
+    )
+    left_names, right_names = set(left_map), set(right_map)
+    if left_names != right_names:
+        differences.append(
+            f"{label}: headers differ; missing={format_set(left_names - right_names)}, "
+            f"extra={format_set(right_names - left_names)}"
+        )
+    for name in sorted(left_names & right_names):
+        left_header, right_header = left_map[name], right_map[name]
+        if not isinstance(left_header, dict) or not isinstance(right_header, dict):
+            continue
+        left_value = {
+            "required": bool(left_header.get("required", False)),
+            "schema": canonical_json(snapshot, left_header.get("schema")),
+        }
+        right_value = {
+            "required": bool(right_header.get("required", False)),
+            "schema": canonical_json(generated, right_header.get("schema")),
+        }
+        if left_value != right_value:
+            differences.append(
+                f"{label}: header {name} differs; snapshot={json.dumps(left_value, sort_keys=True)} "
+                f"generated={json.dumps(right_value, sort_keys=True)}"
+            )
+
+
 def compare_content(
     label: str,
     snapshot: dict[str, Any],
@@ -212,11 +297,21 @@ def main() -> int:
     shared = sorted(set(expected) & set(actual))
 
     shared_differences: list[str] = []
+    referenced_schemes: set[str] = set()
     for key in shared:
         method, path = key
         left = expected[key]
         right = actual[key]
         label = f"{method} {path}"
+        left_security = canonical_security(snapshot, left)
+        right_security = canonical_security(generated, right)
+        if left_security != right_security:
+            shared_differences.append(
+                f"{label}: security differs; snapshot={json.dumps(left_security, sort_keys=True)} "
+                f"generated={json.dumps(right_security, sort_keys=True)}"
+            )
+        referenced_schemes.update(security_scheme_names(left_security))
+        referenced_schemes.update(security_scheme_names(right_security))
         left_params, right_params = parameters(left), parameters(right)
         left_keys, right_keys = set(left_params), set(right_params)
         if left_keys != right_keys:
@@ -267,6 +362,30 @@ def main() -> int:
                 left_response,
                 right_response,
                 shared_differences,
+            )
+            compare_headers(
+                f"{label}: response {code}",
+                snapshot,
+                generated,
+                left_response,
+                right_response,
+                shared_differences,
+            )
+
+    snapshot_schemes = security_schemes(snapshot)
+    generated_schemes = security_schemes(generated)
+    for name in sorted(referenced_schemes):
+        left_scheme = snapshot_schemes.get(name)
+        right_scheme = generated_schemes.get(name)
+        if left_scheme is None or right_scheme is None:
+            shared_differences.append(
+                f"security scheme {name} differs; snapshot={'present' if left_scheme is not None else 'missing'} "
+                f"generated={'present' if right_scheme is not None else 'missing'}"
+            )
+        elif canonical_scheme(left_scheme) != canonical_scheme(right_scheme):
+            shared_differences.append(
+                f"security scheme {name} differs; snapshot={canonical_scheme(left_scheme)} "
+                f"generated={canonical_scheme(right_scheme)}"
             )
 
     print("OpenAPI contract diff")

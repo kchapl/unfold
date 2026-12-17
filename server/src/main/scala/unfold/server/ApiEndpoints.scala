@@ -103,11 +103,17 @@ private[server] object ApiEndpoints:
       .out(jsonBody[SyncDiagnosticsResponse])
       .tag("stats")
 
+  private def redirectHtml(location: String): String =
+    "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n" +
+      s"""<p>You should be redirected automatically to the target URL: <a href="$location">$location</a>. If not, click the link.
+"""
+
   private val statsRedirectEndpoint =
     endpoint.get
       .in("api" / "stats")
       .out(statusCode(StatusCode.MovedPermanently))
       .out(header("Location", "/api/dashboard"))
+      .out(htmlBodyUtf8)
       .tag("stats")
 
   private val logoutRedirectEndpoint =
@@ -115,6 +121,7 @@ private[server] object ApiEndpoints:
       .in("logout")
       .out(statusCode(StatusCode.Found))
       .out(header("Location", "/"))
+      .out(htmlBodyUtf8)
       .tag("auth")
 
   private val connectRedirectEndpoint =
@@ -122,6 +129,7 @@ private[server] object ApiEndpoints:
       .in("connect")
       .out(statusCode(StatusCode.Found))
       .out(header("Location", "/"))
+      .out(htmlBodyUtf8)
       .tag("spa")
 
   val serverEndpoints: List[ServerEndpoint[Any, Identity]] =
@@ -141,9 +149,9 @@ private[server] object ApiEndpoints:
       syncDiagnosticsEndpoint.handleSuccess(_ =>
         SyncDiagnosticsResponse(status = "unauthenticated", storage = "unauthenticated")
       ),
-      statsRedirectEndpoint.handleSuccess(_ => ()),
-      logoutRedirectEndpoint.handleSuccess(_ => ()),
-      connectRedirectEndpoint.handleSuccess(_ => ())
+      statsRedirectEndpoint.handleSuccess(_ => redirectHtml("/api/dashboard")),
+      logoutRedirectEndpoint.handleSuccess(_ => redirectHtml("/")),
+      connectRedirectEndpoint.handleSuccess(_ => redirectHtml("/"))
     )
 
   def document: OpenAPI =
