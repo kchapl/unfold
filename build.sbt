@@ -124,6 +124,7 @@ lazy val mcp = project
 
 val dependencyAudit = taskKey[Unit]("Check dependencies against ADR-0007.")
 val generateOpenApi = taskKey[Unit]("Generate OpenAPI JSON from the Tapir endpoint definitions.")
+val openApiOutput = settingKey[String]("Output path for the generated OpenAPI JSON.")
 
 lazy val root = project
   .in(file("."))
@@ -132,11 +133,10 @@ lazy val root = project
     commonSettings,
     name := "unfold",
     publish / skip := true,
+    openApiOutput := ((server / Compile / target).value / "openapi.json").getAbsolutePath,
     generateOpenApi := Def.taskDyn {
-      val output = ((server / Compile / target).value / "openapi.json").getAbsolutePath
-      Def.task {
-        (server / Compile / runMain).toTask(" unfold.server.GenerateOpenApi " + "\"" + output + "\"").value
-      }
+      (server / Compile / runMain)
+        .toTask(" unfold.server.GenerateOpenApi " + "\"" + openApiOutput.value + "\"")
     }.value,
     dependencyAudit := {
       val sharedJvmReport = (shared.jvm / update).value
