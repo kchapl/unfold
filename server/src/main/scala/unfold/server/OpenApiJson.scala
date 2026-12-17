@@ -6,12 +6,12 @@ import sttp.apispec.openapi.*
 // Serialises the Tapir OpenAPI model to JSON with uPickle's AST.
 // The project does not use openapi-circe-yaml because Circe is allowed only in
 // mcp (ADR-0007). scripts/openapi_diff.py reads JSON with PyYAML.
-private[server] object OpenApiJson:
+private[server] object OpenApiJson {
   def render(document: OpenAPI): String =
     ujson.write(toJson(document), indent = 2) + "\n"
 
   private def toJson(value: Any): ujson.Value =
-    value match
+    value match {
       case null                 => ujson.Null
       case text: String         => ujson.Str(text)
       case flag: Boolean        => ujson.Bool(flag)
@@ -29,10 +29,11 @@ private[server] object OpenApiJson:
         }
         ujson.Obj.from(entries.toSeq)
       case item: PathItem =>
-        val fields = productFields(item)
-        val fieldsWithRef = item.ref match
+        val fields        = productFields(item)
+        val fieldsWithRef = item.ref match {
           case Some(reference) => fields :+ ("$ref" -> reference.$ref)
           case None            => fields
+        }
         ujson.Obj.from(fieldsWithRef.map { case (name, fieldValue) =>
           name -> toJson(fieldValue)
         })
@@ -40,13 +41,13 @@ private[server] object OpenApiJson:
         ujson.Obj.from(paths.pathItems.iterator.map { case (path, item) =>
           path -> toJson(item)
         }.toSeq)
-      case schemaType: SchemaType           => ujson.Str(schemaType.value)
-      case parameterIn: ParameterIn         => ujson.Str(parameterIn.value)
-      case parameterStyle: ParameterStyle   => ujson.Str(parameterStyle.toString)
-      case pattern: Pattern                 => ujson.Str(pattern.value)
-      case extension: ExtensionValue        => ujson.Str(extension.value)
-      case single: ExampleSingleValue       => toJson(single.value)
-      case multiple: ExampleMultipleValue   => ujson.Arr.from(multiple.values.map(toJson))
+      case schemaType: SchemaType          => ujson.Str(schemaType.value)
+      case parameterIn: ParameterIn        => ujson.Str(parameterIn.value)
+      case parameterStyle: ParameterStyle  => ujson.Str(parameterStyle.toString)
+      case pattern: Pattern                => ujson.Str(pattern.value)
+      case extension: ExtensionValue       => ujson.Str(extension.value)
+      case single: ExampleSingleValue      => toJson(single.value)
+      case multiple: ExampleMultipleValue  => ujson.Arr.from(multiple.values.map(toJson))
       case map: scala.collection.Map[?, ?] =>
         ujson.Obj.from(map.iterator.map { case (key, mapValue) =>
           keyString(key) -> toJson(mapValue)
@@ -63,6 +64,7 @@ private[server] object OpenApiJson:
         throw new IllegalArgumentException(
           s"Unsupported OpenAPI value type: ${other.getClass.getName}"
         )
+    }
 
   private def productFields(product: Product): List[(String, Any)] =
     product.productElementNames
@@ -74,27 +76,32 @@ private[server] object OpenApiJson:
       }
 
   private def fieldName(name: String): String =
-    name match
+    name match {
       case "ref" => "$ref"
       case other => other
+    }
 
   private def isEmpty(value: Any): Boolean =
-    value match
-      case None                      => true
-      case Some(_)                   => false
+    value match {
+      case None                            => true
+      case Some(_)                         => false
       case map: scala.collection.Map[?, ?] => map.isEmpty
-      case iterable: Iterable[?]    => iterable.isEmpty
-      case _                         => false
+      case iterable: Iterable[?]           => iterable.isEmpty
+      case _                               => false
+    }
 
   private def responseKey(key: ResponsesKey): String =
-    key match
+    key match {
       case code: ResponsesCodeKey   => code.code.toString
       case range: ResponsesRangeKey => s"${range.range}XX"
       case _                        => "default"
+    }
 
   private def keyString(key: Any): String =
-    key match
-      case text: String => text
+    key match {
+      case text: String      => text
       case key: ResponsesKey => responseKey(key)
-      case pattern: Pattern => pattern.value
-      case other => other.toString
+      case pattern: Pattern  => pattern.value
+      case other             => other.toString
+    }
+}

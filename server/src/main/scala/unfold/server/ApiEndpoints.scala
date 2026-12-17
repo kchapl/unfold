@@ -13,68 +13,76 @@ import upickle.default.{ReadWriter, macroRW}
 import java.security.SecureRandom
 import java.util.HexFormat
 
-private[server] object ApiEndpoints:
+private[server] object ApiEndpoints {
   private case class AppInfoResponse(version: String)
-  private object AppInfoResponse:
+  private object AppInfoResponse {
     given ReadWriter[AppInfoResponse] = macroRW
-    given Schema[AppInfoResponse] = Schema.derived
+    given Schema[AppInfoResponse]     = Schema.derived
+  }
 
   private case class CsrfTokenResponse(csrf_token: String)
-  private object CsrfTokenResponse:
+  private object CsrfTokenResponse {
     given ReadWriter[CsrfTokenResponse] = macroRW
-    given Schema[CsrfTokenResponse] = Schema.derived
+    given Schema[CsrfTokenResponse]     = Schema.derived
+  }
 
   private case class AuthUserResponse(id: String, email: String, name: String)
-  private object AuthUserResponse:
+  private object AuthUserResponse {
     given ReadWriter[AuthUserResponse] = macroRW
-    given Schema[AuthUserResponse] = Schema.derived
+    given Schema[AuthUserResponse]     = Schema.derived
+  }
 
   private case class AuthStatusResponse(
       is_authenticated: Boolean,
       user: Option[AuthUserResponse],
       google_client_id: String
   )
-  private object AuthStatusResponse:
+  private object AuthStatusResponse {
     given ReadWriter[AuthStatusResponse] = macroRW
     // upickle always writes the user key (null when absent), matching Flask.
     given Schema[AuthStatusResponse] = Schema.derived[AuthStatusResponse].requireFields("user")
+  }
 
   private case class SyncDiagnosticsResponse(status: String, storage: String)
-  private object SyncDiagnosticsResponse:
+  private object SyncDiagnosticsResponse {
     given ReadWriter[SyncDiagnosticsResponse] = macroRW
-    given Schema[SyncDiagnosticsResponse] = Schema.derived
+    given Schema[SyncDiagnosticsResponse]     = Schema.derived
+  }
 
   private case class OkResponse(ok: Boolean)
-  private object OkResponse:
+  private object OkResponse {
     given ReadWriter[OkResponse] = macroRW
-    given Schema[OkResponse] = Schema.derived
+    given Schema[OkResponse]     = Schema.derived
+  }
 
-  extension [A](schema: Schema[A])
+  extension [A](schema: Schema[A]) {
     private def requireFields(names: String*): Schema[A] =
-      schema.schemaType match
+      schema.schemaType match {
         case product: SchemaType.SProduct[A] =>
           val wanted = names.toSet
-          val fields = product.fields.map { field =>
-            if wanted.contains(field.name.name) then
-              SchemaType.SProductField(
-                field.name,
-                field.schema.copy(isOptional = false),
-                field.get
-              )
+          val fields = product.fields.map(field =>
+            if wanted.contains(field.name.name) then SchemaType.SProductField(
+              field.name,
+              field.schema.copy(isOptional = false),
+              field.get
+            )
             else field
-          }
+          )
           schema.copy(schemaType = SchemaType.SProduct(fields))
         case _ => schema
+      }
+  }
 
   private val tokenRandom = new SecureRandom()
 
   private val setCookieHeaderCodec: Codec[List[String], String, CodecFormat.TextPlain] =
     Codec.listHead(Codec.string)
 
-  private[server] def generateCsrfToken(): String =
+  private[server] def generateCsrfToken(): String = {
     val bytes = new Array[Byte](32)
     tokenRandom.nextBytes(bytes)
     HexFormat.of().formatHex(bytes)
+  }
 
   private val appInfoEndpoint =
     endpoint.get
@@ -109,8 +117,8 @@ private[server] object ApiEndpoints:
 
   private def redirectHtml(location: String): String =
     "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n" +
-      s"""<p>You should be redirected automatically to the target URL: <a href="$location">$location</a>. If not, click the link.
-"""
+      s"""<p>You should be redirected automatically to the target URL: <a href="$location">$location</a>. """ +
+      "If not, click the link.\n"
 
   private val statsRedirectEndpoint =
     endpoint.get
@@ -138,9 +146,7 @@ private[server] object ApiEndpoints:
 
   val serverEndpoints: List[ServerEndpoint[Any, Identity]] =
     List(
-      appInfoEndpoint.handleSuccess(_ =>
-        AppInfoResponse(sys.env.getOrElse("APP_VERSION", "dev"))
-      ),
+      appInfoEndpoint.handleSuccess(_ => AppInfoResponse(sys.env.getOrElse("APP_VERSION", "dev"))),
       csrfTokenEndpoint.handleSuccess { _ =>
         val token = generateCsrfToken()
         (s"csrf_token=$token; Path=/; SameSite=Lax", CsrfTokenResponse(token))
@@ -165,3 +171,4 @@ private[server] object ApiEndpoints:
     OpenAPIDocsInterpreter(
       OpenAPIDocsOptions.default.copy(markOptionsAsNullable = true)
     ).toOpenAPI(serverEndpoints.map(_.endpoint), "unfold API", "0.1.0")
+}
