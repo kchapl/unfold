@@ -34,8 +34,27 @@ Check the dependency policy:
 sbt dependencyAudit
 ```
 
-CI runs `sbt dependencyAudit test server/assembly`,
-`./scripts/smoke-server.sh`, and the contract check described in
+## Formatting
+
+Format all Scala and sbt files, or check them without changing files:
+
+```bash
+sbt scalafmtAll scalafmtSbt
+sbt scalafmtCheckAll scalafmtSbtCheck
+```
+
+The formatting commit is listed in `.git-blame-ignore-revs`. To make local
+`git blame` skip it, run once per clone:
+
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
+GitHub reads `.git-blame-ignore-revs` automatically.
+
+CI runs `sbt scalafmtCheckAll scalafmtSbtCheck` before
+`sbt dependencyAudit test server/assembly`, then `./scripts/smoke-server.sh`,
+and the contract check described in
 [contract/README.md](contract/README.md).
 
 ## API contract

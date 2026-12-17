@@ -26,6 +26,8 @@ jobs:
           python-version: '3.13'
       - name: Install contract script dependencies
         run: python3 -m pip install pyyaml
+      - name: Check formatting
+        run: sbt scalafmtCheckAll scalafmtSbtCheck
       - name: Build and test
         run: sbt dependencyAudit test server/assembly
       - name: Smoke test the assembled server
