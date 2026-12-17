@@ -6,11 +6,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         }
       ],
       "request": {
@@ -24,7 +30,7 @@
           "set-cookie": "csrf_token=<token>; Path=/; SameSite=Lax"
         },
         "body": {
-          "csrf_token": "1940282665f2b3da25994eb621e9f0db5e2e7f772409c4f0a923432c42cc74e2"
+          "csrf_token": "8cfcabead8b391c161701a5171fd7a983d990ec41f606111e960b3b01f17f3a3"
         }
       },
       "ignore": [

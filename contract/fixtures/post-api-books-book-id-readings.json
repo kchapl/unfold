@@ -6,11 +6,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         },
         {
           "method": "POST",
@@ -22,6 +28,9 @@
             "publisher": "Bloomsbury Publishing",
             "publication_year": 2020,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -34,6 +43,9 @@
             "publisher": "Harper & Row",
             "publication_year": 1974,
             "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -46,6 +58,9 @@
             "publisher": "Tor Books",
             "publication_year": 2006,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -56,11 +71,17 @@
             "start_date": "2024-03-01",
             "end_date": "2024-03-20",
             "rating": 5
+          },
+          "response": {
+            "status": 201
           }
         },
         {
           "method": "POST",
-          "path": "/api/reading-list/remove/2"
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "POST",
@@ -68,6 +89,9 @@
           "json": {
             "status": "In Progress",
             "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -79,6 +103,9 @@
             "author": "Brandon Sanderson",
             "publication_year": 2006,
             "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
           }
         }
       ],
@@ -112,11 +139,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         },
         {
           "method": "POST",
@@ -128,6 +161,9 @@
             "publisher": "Bloomsbury Publishing",
             "publication_year": 2020,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -140,6 +176,9 @@
             "publisher": "Harper & Row",
             "publication_year": 1974,
             "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -152,6 +191,9 @@
             "publisher": "Tor Books",
             "publication_year": 2006,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -162,11 +204,17 @@
             "start_date": "2024-03-01",
             "end_date": "2024-03-20",
             "rating": 5
+          },
+          "response": {
+            "status": 201
           }
         },
         {
           "method": "POST",
-          "path": "/api/reading-list/remove/2"
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "POST",
@@ -174,6 +222,9 @@
           "json": {
             "status": "In Progress",
             "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -185,6 +236,9 @@
             "author": "Brandon Sanderson",
             "publication_year": 2006,
             "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
           }
         }
       ],
@@ -209,11 +263,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         },
         {
           "method": "POST",
@@ -225,6 +285,9 @@
             "publisher": "Bloomsbury Publishing",
             "publication_year": 2020,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -237,6 +300,9 @@
             "publisher": "Harper & Row",
             "publication_year": 1974,
             "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -249,6 +315,9 @@
             "publisher": "Tor Books",
             "publication_year": 2006,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -259,11 +328,17 @@
             "start_date": "2024-03-01",
             "end_date": "2024-03-20",
             "rating": 5
+          },
+          "response": {
+            "status": 201
           }
         },
         {
           "method": "POST",
-          "path": "/api/reading-list/remove/2"
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "POST",
@@ -271,6 +346,9 @@
           "json": {
             "status": "In Progress",
             "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -282,6 +360,9 @@
             "author": "Brandon Sanderson",
             "publication_year": 2006,
             "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
           }
         }
       ],
@@ -307,11 +388,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         },
         {
           "method": "POST",
@@ -323,6 +410,9 @@
             "publisher": "Bloomsbury Publishing",
             "publication_year": 2020,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -335,6 +425,9 @@
             "publisher": "Harper & Row",
             "publication_year": 1974,
             "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -347,6 +440,9 @@
             "publisher": "Tor Books",
             "publication_year": 2006,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -357,11 +453,17 @@
             "start_date": "2024-03-01",
             "end_date": "2024-03-20",
             "rating": 5
+          },
+          "response": {
+            "status": 201
           }
         },
         {
           "method": "POST",
-          "path": "/api/reading-list/remove/2"
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "POST",
@@ -369,6 +471,9 @@
           "json": {
             "status": "In Progress",
             "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -380,6 +485,9 @@
             "author": "Brandon Sanderson",
             "publication_year": 2006,
             "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
           }
         }
       ],
@@ -406,11 +514,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         },
         {
           "method": "POST",
@@ -422,6 +536,9 @@
             "publisher": "Bloomsbury Publishing",
             "publication_year": 2020,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -434,6 +551,9 @@
             "publisher": "Harper & Row",
             "publication_year": 1974,
             "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -446,6 +566,9 @@
             "publisher": "Tor Books",
             "publication_year": 2006,
             "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -456,11 +579,17 @@
             "start_date": "2024-03-01",
             "end_date": "2024-03-20",
             "rating": 5
+          },
+          "response": {
+            "status": 201
           }
         },
         {
           "method": "POST",
-          "path": "/api/reading-list/remove/2"
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "POST",
@@ -468,6 +597,9 @@
           "json": {
             "status": "In Progress",
             "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
           }
         },
         {
@@ -479,6 +611,9 @@
             "author": "Brandon Sanderson",
             "publication_year": 2006,
             "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
           }
         }
       ],
@@ -505,7 +640,10 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         }
       ],
       "request": {

@@ -6,7 +6,10 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         }
       ],
       "request": {

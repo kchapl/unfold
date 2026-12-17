@@ -234,9 +234,18 @@ def compare_case(
     new_client = Client(new_url)
     setup = case.get("setup") or []
     for index, step in enumerate(setup, 1):
+        expected_setup_status = (step.get("response") or {}).get("status")
         for label, client in (("Flask", flask_client), ("New", new_client)):
             response = client.send(step)
-            if response["status"] >= 400:
+            if expected_setup_status is not None:
+                if response["status"] != expected_setup_status:
+                    return "blocked", {
+                        "details": [
+                            f"setup step {index} {label} {step['method']} {step['path']} "
+                            f"returned {response['status']}; expected {expected_setup_status}"
+                        ]
+                    }
+            elif response["status"] >= 400:
                 return "blocked", {
                     "details": [
                         f"setup step {index} {label} {step['method']} {step['path']} "
@@ -342,6 +351,17 @@ def compare_case(
                     f"flask={preview(flask_body)} new={preview(new_body)}"
                 )
     elif mimetype == "text/csv":
+        recorded_csv = recorded.get("body")
+        if flask["raw_text"] != recorded_csv:
+            differences.append(
+                "Flask CSV body differs from recorded: "
+                f"recorded={preview(recorded_csv)} flask={preview(flask['raw_text'])}"
+            )
+        if new["raw_text"] != recorded_csv:
+            differences.append(
+                "CSV body differs from recorded: "
+                f"recorded={preview(recorded_csv)} new={preview(new['raw_text'])}"
+            )
         if new["raw_text"] != flask["raw_text"]:
             differences.append(
                 f"CSV body differs: flask={preview(flask['raw_text'])} new={preview(new['raw_text'])}"

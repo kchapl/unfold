@@ -236,17 +236,28 @@ def capture_case(client: Any, case: dict[str, Any]) -> dict[str, Any]:
                 session["user_id"] = "1"
                 session["user_email"] = "user@example.com"
                 session["user_name"] = "Test Reader"
+        recorded_setup: list[dict[str, Any]] = []
         for step in case.get("setup", []):
             setup_response = send(client, step)
-            if setup_response.status_code >= 400:
+            unexpected_redirect = (
+                300 <= setup_response.status_code < 400
+                and step["path"] not in {"/test/connect", "/test/disconnect"}
+            )
+            if setup_response.status_code >= 400 or unexpected_redirect:
                 raise RuntimeError(
                     f"setup step failed for {case['name']}: {step['method']} {step['path']} "
                     f"returned {setup_response.status_code} {setup_response.get_data(as_text=True)}"
                 )
+            recorded_setup.append(
+                {
+                    **public_request(step),
+                    "response": {"status": setup_response.status_code},
+                }
+            )
         response = send(client, case["request"])
         recorded = {
             "name": case["name"],
-            "setup": [public_request(step) for step in case.get("setup", [])],
+            "setup": recorded_setup,
             "request": public_request(case["request"]),
             "response": record_response(response),
         }

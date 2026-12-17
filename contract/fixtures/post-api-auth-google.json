@@ -6,11 +6,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         }
       ],
       "request": {
@@ -53,11 +59,17 @@
       "setup": [
         {
           "method": "POST",
-          "path": "/test/reset"
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
         },
         {
           "method": "GET",
-          "path": "/test/connect"
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
         }
       ],
       "request": {

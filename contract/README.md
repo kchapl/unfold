@@ -40,6 +40,8 @@ This directory holds the API contract frozen in Step 3.
 }
 ```
 
+- Each setup step records its expected response status. Replay stops and
+  reports the case as blocked when either server returns another status.
 - `ignore` lists response fields to ignore in comparisons, such as
   `csrf_token` and `job_id`.
 - `environment_fields` lists response fields that depend on server environment
