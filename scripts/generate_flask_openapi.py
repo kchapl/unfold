@@ -333,7 +333,10 @@ SCHEMAS: dict[str, Any] = {
             "is_authenticated": {"type": "boolean"},
             "user": {
                 "anyOf": [
-                    obj({"id": {"type": "string"}, "email": {"type": "string"}, "name": {"type": "string"}}),
+                    obj(
+                        {"id": {"type": "string"}, "email": {"type": "string"}, "name": {"type": "string"}},
+                        ["id", "email", "name"],
+                    ),
                     {"type": "null"},
                 ]
             },

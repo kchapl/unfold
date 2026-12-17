@@ -38,6 +38,9 @@ object Main:
   private def stubsEnabled(environment: String): Boolean =
     environment.trim.toLowerCase == "development"
 
+  private[server] def appEnvironment(env: Map[String, String]): String =
+    env.getOrElse("APP_ENV", "production")
+
   private[server] def buildServer(host: String, port: Int, environment: String): NettySyncServer =
     val baseServer = NettySyncServer()
       .host(host)
@@ -51,5 +54,5 @@ object Main:
   def main(args: Array[String]): Unit =
     val host = sys.env.getOrElse("HOST", "127.0.0.1")
     val port = sys.env.get("PORT").flatMap(_.toIntOption).getOrElse(5055)
-    val appEnv = sys.env.getOrElse("APP_ENV", "development")
+    val appEnv = appEnvironment(sys.env)
     buildServer(host, port, appEnv).startAndWait()

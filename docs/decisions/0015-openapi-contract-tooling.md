@@ -39,11 +39,14 @@ and static asset routes are outside the contract.
   `GET /logout`, and `GET /connect`. The behavior is intentionally a stub;
   sessions, CSRF, storage, and the other endpoints arrive in later steps. The
   stubs are registered only when `APP_ENV` is `development` after trimming and
-  lower-casing, and the CSRF stub returns a random token.
+  lower-casing. An unset `APP_ENV` defaults to `production`, so stubs stay off.
+  The CSRF stub returns a random token. The OpenAPI generator marks optional
+  fields as nullable.
 - **CI check:** CI runs `sbt generateOpenApi` and
   `python3 scripts/openapi_diff.py --allow-missing`. The diff prints every
   missing operation and compares parameter names, locations, required flags,
-  schemas, request media types, and response codes for shared operations.
+  resolved request and response schemas, request and response media types,
+  request body required flags, and response codes for shared operations.
   Extra operations and shared-operation differences fail the build. At Step 3,
   33 operations are reported missing.
 - **Response comparison:** `scripts/compare_responses.py` replays each fixture

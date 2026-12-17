@@ -1075,6 +1075,10 @@ components:
                 type: string
               name:
                 type: string
+            required:
+            - id
+            - email
+            - name
             additionalProperties: false
           - type: 'null'
         google_client_id:

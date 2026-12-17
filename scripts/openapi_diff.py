@@ -60,17 +60,126 @@ def format_parameter(value: dict[str, Any]) -> str:
     return json.dumps(value, sort_keys=True)
 
 
-def request_content_types(operation: dict[str, Any]) -> set[str]:
+def request_body(operation: dict[str, Any]) -> dict[str, Any]:
     body = operation.get("requestBody")
-    if not isinstance(body, dict):
-        return set()
-    content = body.get("content")
-    return set(content.keys()) if isinstance(content, dict) else set()
+    return body if isinstance(body, dict) else {}
 
 
-def response_codes(operation: dict[str, Any]) -> set[str]:
+def response_map(operation: dict[str, Any]) -> dict[str, Any]:
     responses = operation.get("responses")
-    return {str(code) for code in responses.keys()} if isinstance(responses, dict) else set()
+    return responses if isinstance(responses, dict) else {}
+
+
+def content_map(container: dict[str, Any]) -> dict[str, Any]:
+    content = container.get("content")
+    return content if isinstance(content, dict) else {}
+
+
+# Tapir cannot express additionalProperties, and its output omits annotation
+# keywords such as title and description. The diff ignores those keys and
+# compares the resolved type, properties, required list, items, and combinators.
+IGNORED_SCHEMA_KEYS = {
+    "additionalProperties",
+    "default",
+    "deprecated",
+    "description",
+    "example",
+    "examples",
+    "externalDocs",
+    "readOnly",
+    "title",
+    "writeOnly",
+    "xml",
+}
+
+
+def resolve_ref(document: dict[str, Any], ref: str = "") -> dict[str, Any] | None:
+    if not ref.startswith("#/"):
+        raise SystemExit(f"Unsupported $ref outside the document: {ref}")
+    node: Any = document
+    for part in ref[2:].split("/"):
+        part = part.replace("~1", "/").replace("~0", "~")
+        if not isinstance(node, dict) or part not in node:
+            raise SystemExit(f"Unresolved $ref: {ref}")
+        node = node[part]
+    return node if isinstance(node, dict) else None
+
+
+def normalize_type(value: Any) -> Any:
+    if isinstance(value, list):
+        types = sorted(str(item) for item in value)
+        return types[0] if len(types) == 1 else types
+    return value
+
+
+def canonical_schema(
+    document: dict[str, Any], schema: Any, seen_refs: tuple[str, ...] = ()
+) -> Any:
+    if not isinstance(schema, dict):
+        return schema
+    ref = schema.get("$ref")
+    if isinstance(ref, str):
+        if ref in seen_refs:
+            return {"$ref": ref}
+        resolved = resolve_ref(document, ref)
+        return canonical_schema(document, resolved, seen_refs + (ref,))
+
+    result: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key in IGNORED_SCHEMA_KEYS:
+            continue
+        if key == "type":
+            result[key] = normalize_type(value)
+        elif key == "required" and isinstance(value, list):
+            result[key] = sorted(str(item) for item in value)
+        elif key == "properties" and isinstance(value, dict):
+            result[key] = {
+                name: canonical_schema(document, sub_schema, seen_refs)
+                for name, sub_schema in value.items()
+            }
+        elif key == "items":
+            result[key] = canonical_schema(document, value, seen_refs)
+        elif key in ("anyOf", "oneOf", "allOf") and isinstance(value, list):
+            variants = [canonical_schema(document, item, seen_refs) for item in value]
+            result[key] = sorted(
+                variants, key=lambda item: json.dumps(item, sort_keys=True)
+            )
+        elif isinstance(value, dict):
+            result[key] = canonical_schema(document, value, seen_refs)
+        else:
+            result[key] = value
+    return result
+
+
+def canonical_json(document: dict[str, Any], schema: Any) -> str:
+    return json.dumps(canonical_schema(document, schema), sort_keys=True)
+
+
+def compare_content(
+    label: str,
+    snapshot: dict[str, Any],
+    generated: dict[str, Any],
+    left: dict[str, Any],
+    right: dict[str, Any],
+    differences: list[str],
+) -> None:
+    left_content = content_map(left)
+    right_content = content_map(right)
+    left_types = {str(key) for key in left_content}
+    right_types = {str(key) for key in right_content}
+    if left_types != right_types:
+        differences.append(
+            f"{label}: media types differ; missing={format_set(left_types - right_types)}, "
+            f"extra={format_set(right_types - left_types)}"
+        )
+    for media_type in sorted(left_types & right_types):
+        left_schema = canonical_json(snapshot, left_content[media_type].get("schema"))
+        right_schema = canonical_json(generated, right_content[media_type].get("schema"))
+        if left_schema != right_schema:
+            differences.append(
+                f"{label} {media_type}: schema differs; snapshot={left_schema} "
+                f"generated={right_schema}"
+            )
 
 
 def format_set(values: set[Any]) -> str:
@@ -122,17 +231,42 @@ def main() -> int:
                     f"snapshot={format_parameter(left_params[key])} "
                     f"generated={format_parameter(right_params[key])}"
                 )
-        left_bodies, right_bodies = request_content_types(left), request_content_types(right)
-        if left_bodies != right_bodies:
+        left_body, right_body = request_body(left), request_body(right)
+        left_required = bool(left_body.get("required", False))
+        right_required = bool(right_body.get("required", False))
+        if left_required != right_required:
             shared_differences.append(
-                f"{label}: request body content types differ; missing={format_set(left_bodies - right_bodies)}, "
-                f"extra={format_set(right_bodies - left_bodies)}"
+                f"{label}: request body required differs; snapshot={left_required} "
+                f"generated={right_required}"
             )
-        left_responses, right_responses = response_codes(left), response_codes(right)
-        if left_responses != right_responses:
+        compare_content(
+            f"{label}: request body",
+            snapshot,
+            generated,
+            left_body,
+            right_body,
+            shared_differences,
+        )
+        left_responses, right_responses = response_map(left), response_map(right)
+        left_codes = {str(code) for code in left_responses}
+        right_codes = {str(code) for code in right_responses}
+        if left_codes != right_codes:
             shared_differences.append(
-                f"{label}: response codes differ; missing={format_set(left_responses - right_responses)}, "
-                f"extra={format_set(right_responses - left_responses)}"
+                f"{label}: response codes differ; missing={format_set(left_codes - right_codes)}, "
+                f"extra={format_set(right_codes - left_codes)}"
+            )
+        for code in sorted(left_codes & right_codes):
+            left_response = left_responses[code]
+            right_response = right_responses[code]
+            if not isinstance(left_response, dict) or not isinstance(right_response, dict):
+                continue
+            compare_content(
+                f"{label}: response {code}",
+                snapshot,
+                generated,
+                left_response,
+                right_response,
+                shared_differences,
             )
 
     print("OpenAPI contract diff")

@@ -86,3 +86,6 @@ class OpenApiDocSuite extends FunSuite:
       assertEquals(paths(disabled), staticPaths, s"stubs should be disabled for APP_ENV=$disabled")
     assertEquals(paths("development"), staticPaths ++ apiPaths)
     assertEquals(paths(" Development "), staticPaths ++ apiPaths)
+
+  test("unset APP_ENV disables stubs"):
+    assertEquals(Main.appEnvironment(Map.empty), "production")

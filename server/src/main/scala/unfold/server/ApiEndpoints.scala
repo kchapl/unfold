@@ -5,6 +5,7 @@ import sttp.model.StatusCode
 import sttp.shared.Identity
 import sttp.tapir.*
 import sttp.tapir.docs.openapi.OpenAPIDocsInterpreter
+import sttp.tapir.docs.openapi.OpenAPIDocsOptions
 import sttp.tapir.json.upickle.jsonBody
 import sttp.tapir.server.ServerEndpoint
 import upickle.default.{ReadWriter, macroRW}
@@ -35,7 +36,8 @@ private[server] object ApiEndpoints:
   )
   private object AuthStatusResponse:
     given ReadWriter[AuthStatusResponse] = macroRW
-    given Schema[AuthStatusResponse] = Schema.derived
+    // upickle always writes the user key (null when absent), matching Flask.
+    given Schema[AuthStatusResponse] = Schema.derived[AuthStatusResponse].requireFields("user")
 
   private case class SyncDiagnosticsResponse(status: String, storage: String)
   private object SyncDiagnosticsResponse:
@@ -46,6 +48,23 @@ private[server] object ApiEndpoints:
   private object OkResponse:
     given ReadWriter[OkResponse] = macroRW
     given Schema[OkResponse] = Schema.derived
+
+  extension [A](schema: Schema[A])
+    private def requireFields(names: String*): Schema[A] =
+      schema.schemaType match
+        case product: SchemaType.SProduct[A] =>
+          val wanted = names.toSet
+          val fields = product.fields.map { field =>
+            if wanted.contains(field.name.name) then
+              SchemaType.SProductField(
+                field.name,
+                field.schema.copy(isOptional = false),
+                field.get
+              )
+            else field
+          }
+          schema.copy(schemaType = SchemaType.SProduct(fields))
+        case _ => schema
 
   private val tokenRandom = new SecureRandom()
 
@@ -128,4 +147,6 @@ private[server] object ApiEndpoints:
     )
 
   def document: OpenAPI =
-    OpenAPIDocsInterpreter().toOpenAPI(serverEndpoints.map(_.endpoint), "unfold API", "0.1.0")
+    OpenAPIDocsInterpreter(
+      OpenAPIDocsOptions.default.copy(markOptionsAsNullable = true)
+    ).toOpenAPI(serverEndpoints.map(_.endpoint), "unfold API", "0.1.0")
