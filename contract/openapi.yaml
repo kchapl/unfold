@@ -1588,6 +1588,21 @@ components:
       - status
       - start_date
       additionalProperties: false
+      if:
+        properties:
+          status:
+            enum:
+            - Completed
+            - Abandoned
+        required:
+        - status
+      then:
+        required:
+        - end_date
+        properties:
+          end_date:
+            type: string
+            minLength: 1
     ReorderRequest:
       type: object
       properties:
@@ -1608,6 +1623,7 @@ components:
           - dark
           - system
       additionalProperties: true
+      minProperties: 1
     FetchCoversRequest:
       type: object
       properties:

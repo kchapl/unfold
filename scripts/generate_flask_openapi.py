@@ -414,20 +414,35 @@ SCHEMAS: dict[str, Any] = {
             },
         ],
     },
-    "ReadingRequest": obj(
-        {
-            "status": {"type": "string"},
-            "start_date": {"type": "string"},
-            "end_date": n("string"),
-            "rating": {"type": "integer"},
+    "ReadingRequest": {
+        **obj(
+            {
+                "status": {"type": "string"},
+                "start_date": {"type": "string"},
+                "end_date": n("string"),
+                "rating": {"type": "integer"},
+            },
+            ["status", "start_date"],
+        ),
+        "if": {
+            "properties": {"status": {"enum": ["Completed", "Abandoned"]}},
+            "required": ["status"],
         },
-        ["status", "start_date"],
-    ),
+        "then": {
+            "required": ["end_date"],
+            "properties": {
+                "end_date": {"type": "string", "minLength": 1},
+            },
+        },
+    },
     "ReorderRequest": obj({"book_ids": arr({"type": "integer"})}, ["book_ids"]),
-    "SettingsRequest": obj(
-        {"theme": {"type": "string", "enum": ["light", "dark", "system"]}},
-        additional=True,
-    ),
+    "SettingsRequest": {
+        **obj(
+            {"theme": {"type": "string", "enum": ["light", "dark", "system"]}},
+            additional=True,
+        ),
+        "minProperties": 1,
+    },
     "FetchCoversRequest": obj({"book_ids": arr({"type": "integer"})}),
     "ImportForm": obj(
         {

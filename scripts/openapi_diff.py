@@ -124,9 +124,23 @@ def canonical_schema(
     ref = schema.get("$ref")
     if isinstance(ref, str):
         if ref in seen_refs:
-            return {"$ref": ref}
-        resolved = resolve_ref(document, ref)
-        return canonical_schema(document, resolved, seen_refs + (ref,))
+            base: Any = {"$ref": ref}
+        else:
+            resolved = resolve_ref(document, ref)
+            base = canonical_schema(document, resolved, seen_refs + (ref,))
+        siblings = {
+            key: value for key, value in schema.items() if key != "$ref"
+        }
+        sibling_schema = canonical_schema(document, siblings, seen_refs)
+        if not sibling_schema:
+            return base
+        if not base:
+            return sibling_schema
+        return {
+            "allOf": sorted(
+                [base, sibling_schema], key=lambda item: json.dumps(item, sort_keys=True)
+            )
+        }
 
     result: dict[str, Any] = {}
     for key, value in schema.items():
@@ -324,11 +338,19 @@ def main() -> int:
                 f"extra={format_set(right_keys - left_keys)}"
             )
         for key in sorted(left_keys & right_keys):
-            if left_params[key] != right_params[key]:
+            left_parameter = {
+                "required": left_params[key]["required"],
+                "schema": canonical_json(snapshot, left_params[key]["schema"]),
+            }
+            right_parameter = {
+                "required": right_params[key]["required"],
+                "schema": canonical_json(generated, right_params[key]["schema"]),
+            }
+            if left_parameter != right_parameter:
                 shared_differences.append(
                     f"{label}: parameter {key[0]} {key[1]} differs; "
-                    f"snapshot={format_parameter(left_params[key])} "
-                    f"generated={format_parameter(right_params[key])}"
+                    f"snapshot={format_parameter(left_parameter)} "
+                    f"generated={format_parameter(right_parameter)}"
                 )
         left_body, right_body = request_body(left), request_body(right)
         left_required = bool(left_body.get("required", False))
