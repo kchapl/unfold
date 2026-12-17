@@ -23,6 +23,8 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+
+from contract_common import normalize_csrf_cookie
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -197,16 +199,6 @@ def send(client: Any, entry: dict[str, Any]) -> Any:
         kwargs["data"] = data
         kwargs["content_type"] = "multipart/form-data"
     return getattr(client, method)(entry["path"], **kwargs)
-
-
-def normalize_csrf_cookie(header: str) -> str:
-    value, _, attributes = header.partition(";")
-    name, equals, token = value.partition("=")
-    if equals and name.strip().lower() == "csrf_token":
-        normalized_value = f"{name}=<token>" if token else value
-        attrs = sorted(part.strip() for part in attributes.split(";") if part.strip())
-        return "; ".join([normalized_value, *attrs])
-    return header
 
 
 def record_response(response: Any) -> dict[str, Any]:

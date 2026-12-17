@@ -28,6 +28,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from contract_common import normalize_csrf_cookie
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FIXTURES = ROOT / "contract" / "fixtures"
 
@@ -123,16 +125,6 @@ def encode_multipart(multipart: dict[str, Any]) -> tuple[bytes, str]:
 
 _MISSING = object()
 _IGNORED = "<ignored>"
-
-
-def normalize_csrf_cookie(header: str) -> str:
-    value, _, attributes = header.partition(";")
-    name, equals, token = value.partition("=")
-    if equals and name.strip().lower() == "csrf_token":
-        normalized_value = f"{name}=<token>" if token else value
-        attrs = sorted(part.strip() for part in attributes.split(";") if part.strip())
-        return "; ".join([normalized_value, *attrs])
-    return header
 
 
 def check_csrf_cookie_body(
