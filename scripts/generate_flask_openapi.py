@@ -403,7 +403,7 @@ SCHEMAS: dict[str, Any] = {
     "BookEditRequest": {
         **obj(
             {
-                "isbn13": {"type": "string", "minLength": 1},
+                "isbn13": {"type": "string", "minLength": 1, "pattern": "^[0-9]{13}$"},
                 "title": {"type": "string", "minLength": 1},
             "subtitle": n("string"),
             "author": {"type": "string"},
