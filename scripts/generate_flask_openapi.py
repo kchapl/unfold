@@ -494,8 +494,15 @@ SCHEMAS: dict[str, Any] = {
 }
 
 
-def json_response(description: str, schema: dict[str, Any]) -> dict[str, Any]:
-    return {"description": description, "content": {"application/json": {"schema": schema}}}
+def json_response(
+    description: str,
+    schema: dict[str, Any],
+    headers: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    response = {"description": description, "content": {"application/json": {"schema": schema}}}
+    if headers is not None:
+        response["headers"] = headers
+    return response
 
 
 def redirect_response(description: str, location: str) -> dict[str, Any]:
@@ -602,7 +609,13 @@ add("GET", "/api/app-info", operation(
 add("GET", "/api/csrf-token", operation(
     summary="Return the CSRF token and set the csrf_token cookie",
     tag="auth",
-    responses={"200": json_response("The CSRF token", ref("CsrfToken"))},
+    responses={
+        "200": json_response(
+            "The CSRF token",
+            ref("CsrfToken"),
+            headers={"Set-Cookie": {"required": True, "schema": {"type": "string"}}},
+        )
+    },
 ))
 
 add("GET", "/api/auth/status", operation(

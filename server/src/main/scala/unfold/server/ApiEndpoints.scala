@@ -68,6 +68,9 @@ private[server] object ApiEndpoints:
 
   private val tokenRandom = new SecureRandom()
 
+  private val setCookieHeaderCodec: Codec[List[String], String, CodecFormat.TextPlain] =
+    Codec.listHead(Codec.string)
+
   private[server] def generateCsrfToken(): String =
     val bytes = new Array[Byte](32)
     tokenRandom.nextBytes(bytes)
@@ -82,6 +85,7 @@ private[server] object ApiEndpoints:
   private val csrfTokenEndpoint =
     endpoint.get
       .in("api" / "csrf-token")
+      .out(header[String]("Set-Cookie")(using setCookieHeaderCodec))
       .out(jsonBody[CsrfTokenResponse])
       .tag("auth")
 
@@ -137,7 +141,10 @@ private[server] object ApiEndpoints:
       appInfoEndpoint.handleSuccess(_ =>
         AppInfoResponse(sys.env.getOrElse("APP_VERSION", "dev"))
       ),
-      csrfTokenEndpoint.handleSuccess(_ => CsrfTokenResponse(generateCsrfToken())),
+      csrfTokenEndpoint.handleSuccess { _ =>
+        val token = generateCsrfToken()
+        (s"csrf_token=$token; Path=/; SameSite=Lax", CsrfTokenResponse(token))
+      },
       authStatusEndpoint.handleSuccess(_ =>
         AuthStatusResponse(
           is_authenticated = false,

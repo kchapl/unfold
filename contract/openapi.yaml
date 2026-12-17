@@ -549,6 +549,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CsrfToken'
+          headers:
+            Set-Cookie:
+              required: true
+              schema:
+                type: string
   /api/dashboard:
     get:
       summary: Return the dashboard statistics
