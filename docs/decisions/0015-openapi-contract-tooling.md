@@ -13,8 +13,9 @@ live responses with the new Tapir server.
 Flask does not emit OpenAPI directly. The snapshot is derived from Flask's route
 table plus schemas written in `scripts/generate_flask_openapi.py`; the script
 fails when the route table and schema table disagree. The snapshot is
-`contract/openapi.yaml` (OpenAPI 3.1.0, 41 operations, 40 schemas). SPA shell
-and static asset routes are outside the contract.
+`contract/openapi.yaml` (OpenAPI 3.1.0). SPA shell and static asset routes are
+outside the contract. [contract/README.md](../../contract/README.md) holds the
+current counts and commands.
 
 ## Decision
 
@@ -42,15 +43,13 @@ and static asset routes are outside the contract.
   lower-casing. An unset `APP_ENV` defaults to `production`, so stubs stay off.
   The CSRF stub returns a random token. The OpenAPI generator marks optional
   fields as nullable.
-- **CI check:** CI runs `sbt generateOpenApi` and
-  `python3 scripts/openapi_diff.py --allow-missing`. The diff prints every
-  missing operation and compares parameter names, locations, required flags,
-  resolved request and response schemas, request and response media types,
-  response headers, security requirements and referenced schemes, request
-  body required flags, and response codes for shared operations. Redirect
-  responses document their `text/html` body, and the stubs return it.
-  Extra operations and shared-operation differences fail the build. At Step 3,
-  33 operations are reported missing.
+- **CI check:** CI runs the OpenAPI diff described in
+  [contract/README.md](../../contract/README.md). It compares parameter names,
+  locations, required flags, resolved request and response schemas, request and
+  response media types, response headers, security requirements and referenced
+  schemes, request body required flags, and response codes for shared
+  operations. Redirect responses document their `text/html` body, and the stubs
+  return it. Extra operations and shared-operation differences fail the build.
 - **Response comparison:** `scripts/compare_responses.py` replays each fixture
   against both servers over HTTP and compares status, recorded headers, media
   types, JSON bodies, and CSV bodies. The CSRF `Set-Cookie` cookie is captured
@@ -58,7 +57,8 @@ and static asset routes are outside the contract.
   fields must still exist with the recorded JSON type. Replay stops immediately
   and reports the case as blocked when a setup step fails. Missing operations
   are reported separately from other differences. It is expected to fail until
-  the endpoints and test harness are ported.
+  the endpoints and test harness are ported. See
+  [contract/README.md](../../contract/README.md) for usage.
 
 System Python 3.13 with PyYAML 6 runs the diff and parity scripts. No Node
 dependency is needed for the contract scripts.
@@ -67,7 +67,7 @@ dependency is needed for the contract scripts.
 
 - The contract snapshot and fixtures are the reference for later endpoint
   implementation.
-- The `openapi_diff.py` allow-missing mode is temporary; remove that flag when
-  all operations exist.
+- The temporary missing-operation allowance is removed when all operations
+  exist.
 - Regenerating the snapshot or fixtures requires the reference virtualenv; CI
   only needs PyYAML for the diff check.
