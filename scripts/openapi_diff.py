@@ -48,7 +48,11 @@ def parameters(operation: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any
     result: dict[tuple[str, str], dict[str, Any]] = {}
     for parameter in operation.get("parameters") or []:
         if isinstance(parameter, dict):
-            key = (str(parameter.get("in", "")), str(parameter.get("name", "")))
+            location = str(parameter.get("in", ""))
+            name = str(parameter.get("name", ""))
+            if location.lower() == "header":
+                name = name.lower()
+            key = (location, name)
             result[key] = {
                 "required": bool(parameter.get("required", False)),
                 "schema": parameter.get("schema"),

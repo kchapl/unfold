@@ -1500,8 +1500,10 @@ components:
       properties:
         isbn13:
           type: string
+          minLength: 1
         title:
           type: string
+          minLength: 1
         subtitle:
           type:
           - string
@@ -1552,7 +1554,23 @@ components:
           - 'null'
       required:
       - isbn13
+      - title
       additionalProperties: true
+      anyOf:
+      - required:
+        - author
+        properties:
+          author:
+            type: string
+            minLength: 1
+      - required:
+        - authors
+        properties:
+          authors:
+            type: array
+            items:
+              type: string
+            minItems: 1
     ReadingRequest:
       type: object
       properties:

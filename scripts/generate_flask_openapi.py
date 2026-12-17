@@ -376,10 +376,11 @@ SCHEMAS: dict[str, Any] = {
         ["isbn"],
         additional=True,
     ),
-    "BookEditRequest": obj(
-        {
-            "isbn13": {"type": "string"},
-            "title": {"type": "string"},
+    "BookEditRequest": {
+        **obj(
+            {
+                "isbn13": {"type": "string", "minLength": 1},
+                "title": {"type": "string", "minLength": 1},
             "subtitle": n("string"),
             "author": {"type": "string"},
             "authors": arr({"type": "string"}),
@@ -391,11 +392,28 @@ SCHEMAS: dict[str, Any] = {
             "series": n("string"),
             "bisac_category": n("string"),
             "physical_format": n("string"),
-            "cover_url": n("string"),
-        },
-        ["isbn13"],
-        additional=True,
-    ),
+                "cover_url": n("string"),
+            },
+            ["isbn13", "title"],
+            additional=True,
+        ),
+        "anyOf": [
+            {
+                "required": ["author"],
+                "properties": {"author": {"type": "string", "minLength": 1}},
+            },
+            {
+                "required": ["authors"],
+                "properties": {
+                    "authors": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "minItems": 1,
+                    }
+                },
+            },
+        ],
+    },
     "ReadingRequest": obj(
         {
             "status": {"type": "string"},
