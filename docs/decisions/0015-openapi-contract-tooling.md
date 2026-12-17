@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-16
+- Revised: 2026-12-17 by [ADR-0016](0016-circe-for-json.md) (OpenAPI JSON rendered with Circe)
 
 ## Context
 
@@ -27,13 +28,14 @@ current counts and commands.
   providers, background jobs, or a session the `TEST_MODE` harness cannot
   reproduce.
 - **Tapir OpenAPI:** `tapir-openapi-docs` 1.14.3 is added to `server`. It is
-  part of the Tapir family already used for endpoints and has no Circe or Cats
-  dependency.
-- **JSON output without Circe:** `openapi-circe-yaml` is not used. It pulls
-  Circe into `server`, which would break the dependency policy in
-  [ADR-0007](0007-library-policy.md). `OpenApiJson` converts Tapir's OpenAPI
-  model through uPickle's `ujson` AST and writes JSON. `openapi_diff.py` reads
-  it with PyYAML, which accepts JSON.
+  part of the Tapir family already used for endpoints.
+- **JSON output with Circe:** `openapi-circe` 0.12.1 (from sttp-apispec)
+  renders Tapir's OpenAPI model as JSON with `Printer.spaces2`. It replaces the
+  hand-written `OpenApiJson` walker, which existed only to keep Circe out of
+  `server`. Output stays JSON, so `openapi_diff.py` (PyYAML) and the CI check
+  are unchanged. [ADR-0016](0016-circe-for-json.md) supersedes the earlier ban
+  on Circe outside `mcp`. The switch lands after Step 4; Step 3's snapshot and
+  fixtures are unchanged.
 - **Stubs at Step 3:** `ApiEndpoints` defines the first eight Tapir endpoints:
   `GET /api/app-info`, `GET /api/csrf-token`, `GET /api/auth/status`,
   `POST /api/auth/logout`, `GET /api/sync/diagnostics`, `GET /api/stats`,
