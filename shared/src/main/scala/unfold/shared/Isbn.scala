@@ -5,7 +5,7 @@ object Isbn {
     if isbn.isEmpty then {
       ""
     } else {
-      val clean = isbn.filterNot(ch => ch == '-' || ch.isWhitespace)
+      val clean = isbn.filterNot(ch => ch == '-' || Text.isWhitespace(ch))
       val hasX  =
         clean.nonEmpty && (clean.charAt(clean.length - 1) == 'x' || clean.charAt(clean.length - 1) == 'X')
       val digits = clean.filter(_.isDigit)

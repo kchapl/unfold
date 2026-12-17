@@ -121,7 +121,7 @@ object Search {
     }
 
   private def startsAWord(token: String, text: String): Boolean =
-    if token.isEmpty || !Text.isWordChar(token.charAt(0)) then {
+    if token.isEmpty || !token.charAt(0).isLetterOrDigit then {
       false
     } else {
       var found = false

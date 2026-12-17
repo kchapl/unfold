@@ -7,11 +7,14 @@ private[shared] object Text {
 
   def caseFold(value: String): String = lower(value).replace("\u00df", "ss")
 
+  def isWhitespace(ch: Char): Boolean =
+    ch.isWhitespace || ch == '\u0085' || Character.isSpaceChar(ch)
+
   def trimWhitespace(value: String): String = {
     var start = 0
-    while start < value.length && value.charAt(start).isWhitespace do start += 1
+    while start < value.length && isWhitespace(value.charAt(start)) do start += 1
     var end = value.length
-    while end > start && value.charAt(end - 1).isWhitespace do end -= 1
+    while end > start && isWhitespace(value.charAt(end - 1)) do end -= 1
     value.substring(start, end)
   }
 
@@ -22,7 +25,7 @@ private[shared] object Text {
     var index        = 0
     while index < value.length do {
       val ch = value.charAt(index)
-      if ch.isWhitespace then {
+      if isWhitespace(ch) then {
         if started then {
           pendingSpace = true
         }
@@ -45,7 +48,7 @@ private[shared] object Text {
     var index   = 0
     while index < value.length do {
       val ch = value.charAt(index)
-      if ch.isWhitespace then {
+      if isWhitespace(ch) then {
         if current.nonEmpty then {
           result = current.toString :: result
           current.clear()
