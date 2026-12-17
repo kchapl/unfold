@@ -74,7 +74,7 @@ class OpenApiDocSuite extends FunSuite:
     assertEquals(second.length, 64)
     assertNotEquals(first, second)
 
-  test("server registers stubs only outside production"):
+  test("server registers stubs only in development"):
     def paths(environment: String): Set[String] =
       Main.buildServer("127.0.0.1", 0, environment).serverEndpoints
         .map(_.endpoint.showPathTemplate())

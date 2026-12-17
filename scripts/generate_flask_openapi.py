@@ -393,6 +393,7 @@ SCHEMAS: dict[str, Any] = {
             "physical_format": n("string"),
             "cover_url": n("string"),
         },
+        ["isbn13"],
         additional=True,
     ),
     "ReadingRequest": obj(

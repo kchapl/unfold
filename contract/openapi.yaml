@@ -1550,6 +1550,8 @@ components:
           type:
           - string
           - 'null'
+      required:
+      - isbn13
       additionalProperties: true
     ReadingRequest:
       type: object

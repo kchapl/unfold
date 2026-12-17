@@ -135,7 +135,7 @@ lazy val root = project
     generateOpenApi := Def.taskDyn {
       val output = ((server / Compile / target).value / "openapi.json").getAbsolutePath
       Def.task {
-        (server / Compile / runMain).toTask(" unfold.server.GenerateOpenApi " + output).value
+        (server / Compile / runMain).toTask(" unfold.server.GenerateOpenApi " + "\"" + output + "\"").value
       }
     }.value,
     dependencyAudit := {
