@@ -24,7 +24,10 @@
         "body": {
           "version": "dev"
         }
-      }
+      },
+      "environment_fields": [
+        "version"
+      ]
     }
   ]
 }

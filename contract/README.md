@@ -42,6 +42,9 @@ This directory holds the API contract frozen in Step 3.
 
 - `ignore` lists response fields to ignore in comparisons, such as
   `csrf_token` and `job_id`.
+- `environment_fields` lists response fields that depend on server environment
+  settings, such as `version` and `google_client_id`. The comparison checks
+  them between the two servers but not against the captured value.
 - `parity: false` marks cases that use a stubbed provider, a background job, or
   another condition the `TEST_MODE` harness cannot reproduce. Their note says
   why; `compare_responses.py` lists them as skipped. There are 117 recorded

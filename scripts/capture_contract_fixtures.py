@@ -260,6 +260,8 @@ def capture_case(client: Any, case: dict[str, Any]) -> dict[str, Any]:
         }
         if case.get("ignore"):
             recorded["ignore"] = case["ignore"]
+        if case.get("environment_fields"):
+            recorded["environment_fields"] = case["environment_fields"]
         if case.get("parity") is False:
             recorded["parity"] = False
         if case.get("note"):
@@ -273,6 +275,7 @@ def case(
     *,
     setup: list[dict[str, Any]] | None = None,
     ignore: list[str] | None = None,
+    environment_fields: list[str] | None = None,
     parity: bool = True,
     note: str | None = None,
     **internal: Any,
@@ -286,6 +289,8 @@ def case(
     }
     if ignore:
         entry["ignore"] = ignore
+    if environment_fields:
+        entry["environment_fields"] = environment_fields
     entry.update(internal)
     return entry
 
@@ -404,7 +409,12 @@ ENDPOINTS: list[dict[str, Any]] = [
     {
         "endpoint": "GET /api/app-info",
         "cases": [
-            case("ok", get("/api/app-info"), setup=BASELINE),
+            case(
+                "ok",
+                get("/api/app-info"),
+                setup=BASELINE,
+                environment_fields=["version"],
+            ),
         ],
     },
     {
@@ -416,8 +426,18 @@ ENDPOINTS: list[dict[str, Any]] = [
     {
         "endpoint": "GET /api/auth/status",
         "cases": [
-            case("unauthorised", get("/api/auth/status"), setup=[reset()]),
-            case("authorised", get("/api/auth/status"), setup=BASELINE),
+            case(
+                "unauthorised",
+                get("/api/auth/status"),
+                setup=[reset()],
+                environment_fields=["google_client_id"],
+            ),
+            case(
+                "authorised",
+                get("/api/auth/status"),
+                setup=BASELINE,
+                environment_fields=["google_client_id"],
+            ),
         ],
     },
     {

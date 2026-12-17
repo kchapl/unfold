@@ -22,7 +22,10 @@
           "is_authenticated": false,
           "user": null
         }
-      }
+      },
+      "environment_fields": [
+        "google_client_id"
+      ]
     },
     {
       "name": "authorised",
@@ -49,7 +52,10 @@
           "is_authenticated": true,
           "user": null
         }
-      }
+      },
+      "environment_fields": [
+        "google_client_id"
+      ]
     }
   ]
 }

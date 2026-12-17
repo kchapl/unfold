@@ -305,11 +305,27 @@ def compare_case(
             )
     if mimetype == "application/json":
         if flask["mimetype"] == mimetype and new["mimetype"] == mimetype:
+            environment_fields = case.get("environment_fields") or []
+            recorded_ignored = ignored + environment_fields
             recorded_body = mask_ignored(
                 recorded.get("body"),
-                ignored,
+                recorded_ignored,
                 recorded.get("body"),
                 "Recorded",
+                differences,
+            )
+            flask_recorded_body = mask_ignored(
+                flask["body"],
+                recorded_ignored,
+                recorded.get("body"),
+                "Flask",
+                differences,
+            )
+            new_recorded_body = mask_ignored(
+                new["body"],
+                recorded_ignored,
+                recorded.get("body"),
+                "New",
                 differences,
             )
             flask_body = mask_ignored(
@@ -318,15 +334,15 @@ def compare_case(
             new_body = mask_ignored(
                 new["body"], ignored, recorded.get("body"), "New", differences
             )
-            if not json_equal(flask_body, recorded_body):
+            if not json_equal(flask_recorded_body, recorded_body):
                 differences.append(
                     "Flask body differs from recorded: "
-                    f"recorded={preview(recorded_body)} flask={preview(flask_body)}"
+                    f"recorded={preview(recorded_body)} flask={preview(flask_recorded_body)}"
                 )
-            if not json_equal(new_body, recorded_body):
+            if not json_equal(new_recorded_body, recorded_body):
                 differences.append(
                     "body differs from recorded: "
-                    f"recorded={preview(recorded_body)} new={preview(new_body)}"
+                    f"recorded={preview(recorded_body)} new={preview(new_recorded_body)}"
                 )
             if not json_equal(new_body, flask_body):
                 differences.append(
