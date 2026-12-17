@@ -1495,6 +1495,29 @@ components:
       required:
       - isbn
       additionalProperties: true
+      if:
+        required:
+        - title
+        properties:
+          title:
+            type: string
+            minLength: 1
+      then:
+        anyOf:
+        - required:
+          - author
+          properties:
+            author:
+              type: string
+              minLength: 1
+        - required:
+          - authors
+          properties:
+            authors:
+              type: array
+              items:
+                type: string
+              minItems: 1
     BookEditRequest:
       type: object
       properties:
@@ -1588,21 +1611,35 @@ components:
       - status
       - start_date
       additionalProperties: false
-      if:
-        properties:
-          status:
-            enum:
-            - Completed
-            - Abandoned
-        required:
-        - status
-      then:
-        required:
-        - end_date
-        properties:
-          end_date:
-            type: string
-            minLength: 1
+      allOf:
+      - if:
+          properties:
+            status:
+              enum:
+              - Completed
+              - Abandoned
+          required:
+          - status
+        then:
+          required:
+          - end_date
+          properties:
+            end_date:
+              type: string
+              minLength: 1
+      - if:
+          properties:
+            rating:
+              type: integer
+              minimum: 1
+          required:
+          - rating
+        then:
+          required:
+          - status
+          properties:
+            status:
+              const: Completed
     ReorderRequest:
       type: object
       properties:

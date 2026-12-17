@@ -150,6 +150,10 @@ def canonical_schema(
             result[key] = normalize_type(value)
         elif key == "required" and isinstance(value, list):
             result[key] = sorted(str(item) for item in value)
+        elif key == "enum" and isinstance(value, list):
+            result[key] = sorted(
+                value, key=lambda item: json.dumps(item, sort_keys=True)
+            )
         elif key == "properties" and isinstance(value, dict):
             result[key] = {
                 name: canonical_schema(document, sub_schema, seen_refs)

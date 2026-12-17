@@ -356,10 +356,11 @@ SCHEMAS: dict[str, Any] = {
     "Reading": READING,
     "Book": BOOK,
     "BookCandidate": BOOK_CANDIDATE,
-    "BookCreateRequest": obj(
-        {
-            "isbn": {"type": "string"},
-            "title": {"type": "string"},
+    "BookCreateRequest": {
+        **obj(
+            {
+                "isbn": {"type": "string"},
+                "title": {"type": "string"},
             "subtitle": n("string"),
             "author": {"type": "string"},
             "authors": arr({"type": "string"}),
@@ -371,11 +372,34 @@ SCHEMAS: dict[str, Any] = {
             "description": n("string"),
             "bisac_category": n("string"),
             "subjects": arr({"anyOf": [ref("Subject"), {"type": "string"}]}),
-            "physical_format": n("string"),
+                "physical_format": n("string"),
+            },
+            ["isbn"],
+            additional=True,
+        ),
+        "if": {
+            "required": ["title"],
+            "properties": {"title": {"type": "string", "minLength": 1}},
         },
-        ["isbn"],
-        additional=True,
-    ),
+        "then": {
+            "anyOf": [
+                {
+                    "required": ["author"],
+                    "properties": {"author": {"type": "string", "minLength": 1}},
+                },
+                {
+                    "required": ["authors"],
+                    "properties": {
+                        "authors": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "minItems": 1,
+                        }
+                    },
+                },
+            ]
+        },
+    },
     "BookEditRequest": {
         **obj(
             {
@@ -424,16 +448,30 @@ SCHEMAS: dict[str, Any] = {
             },
             ["status", "start_date"],
         ),
-        "if": {
-            "properties": {"status": {"enum": ["Completed", "Abandoned"]}},
-            "required": ["status"],
-        },
-        "then": {
-            "required": ["end_date"],
-            "properties": {
-                "end_date": {"type": "string", "minLength": 1},
+        "allOf": [
+            {
+                "if": {
+                    "properties": {"status": {"enum": ["Completed", "Abandoned"]}},
+                    "required": ["status"],
+                },
+                "then": {
+                    "required": ["end_date"],
+                    "properties": {
+                        "end_date": {"type": "string", "minLength": 1},
+                    },
+                },
             },
-        },
+            {
+                "if": {
+                    "properties": {"rating": {"type": "integer", "minimum": 1}},
+                    "required": ["rating"],
+                },
+                "then": {
+                    "required": ["status"],
+                    "properties": {"status": {"const": "Completed"}},
+                },
+            },
+        ],
     },
     "ReorderRequest": obj({"book_ids": arr({"type": "integer"})}, ["book_ids"]),
     "SettingsRequest": {
