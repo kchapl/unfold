@@ -1,0 +1,315 @@
+{
+  "endpoint": "GET /api/books/{book_id}",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9781635575637",
+            "title": "Piranesi",
+            "author": "Susanna Clarke",
+            "publisher": "Bloomsbury Publishing",
+            "publication_year": 2020,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780060512750",
+            "title": "The Dispossessed",
+            "author": "Ursula K. Le Guin",
+            "publisher": "Harper & Row",
+            "publication_year": 1974,
+            "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publisher": "Tor Books",
+            "publication_year": 2006,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/2/readings",
+          "json": {
+            "status": "Completed",
+            "start_date": "2024-03-01",
+            "end_date": "2024-03-20",
+            "rating": 5
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/readings",
+          "json": {
+            "status": "In Progress",
+            "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/edit",
+          "json": {
+            "isbn13": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publication_year": 2006,
+            "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/2"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "author": "Ursula K. Le Guin",
+          "authors": [
+            "Ursula K. Le Guin"
+          ],
+          "bisac_category": "Fiction / Science Fiction",
+          "bisac_category_label": "Fiction",
+          "bisac_main_category": "FICTION",
+          "bisac_sub_category": "Science Fiction",
+          "cover_url": null,
+          "created_at": "2024-01-01T00:00:00",
+          "description": null,
+          "edition": null,
+          "id": 2,
+          "is_planned": false,
+          "isbn13": "9780060512750",
+          "language": null,
+          "page_count": null,
+          "physical_format": null,
+          "physical_format_label": null,
+          "publication_year": 1974,
+          "publisher": "Harper & Row",
+          "publisher_slug": "harper-&-row",
+          "readings": [
+            {
+              "book_id": 2,
+              "created_at": "2024-01-01T00:00:00",
+              "end_date": "2024-03-20",
+              "id": 1,
+              "rating": 5,
+              "start_date": "2024-03-01",
+              "status": "Completed"
+            }
+          ],
+          "series": null,
+          "subjects": [
+            {
+              "category": "FICTION / Science Fiction",
+              "label": "Fiction",
+              "main": "FICTION",
+              "sub": "Science Fiction"
+            }
+          ],
+          "subtitle": null,
+          "thumbnail_url": null,
+          "title": "The Dispossessed"
+        }
+      }
+    },
+    {
+      "name": "not found",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9781635575637",
+            "title": "Piranesi",
+            "author": "Susanna Clarke",
+            "publisher": "Bloomsbury Publishing",
+            "publication_year": 2020,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780060512750",
+            "title": "The Dispossessed",
+            "author": "Ursula K. Le Guin",
+            "publisher": "Harper & Row",
+            "publication_year": 1974,
+            "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publisher": "Tor Books",
+            "publication_year": 2006,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/2/readings",
+          "json": {
+            "status": "Completed",
+            "start_date": "2024-03-01",
+            "end_date": "2024-03-20",
+            "rating": 5
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/readings",
+          "json": {
+            "status": "In Progress",
+            "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/edit",
+          "json": {
+            "isbn13": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publication_year": 2006,
+            "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/999"
+      },
+      "response": {
+        "status": 404,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Book not found"
+        }
+      }
+    },
+    {
+      "name": "not authenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/books/2"
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

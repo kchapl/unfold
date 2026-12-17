@@ -1,0 +1,151 @@
+{
+  "endpoint": "GET /api/export/csv",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9781635575637",
+            "title": "Piranesi",
+            "author": "Susanna Clarke",
+            "publisher": "Bloomsbury Publishing",
+            "publication_year": 2020,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780060512750",
+            "title": "The Dispossessed",
+            "author": "Ursula K. Le Guin",
+            "publisher": "Harper & Row",
+            "publication_year": 1974,
+            "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publisher": "Tor Books",
+            "publication_year": 2006,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/2/readings",
+          "json": {
+            "status": "Completed",
+            "start_date": "2024-03-01",
+            "end_date": "2024-03-20",
+            "rating": 5
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/readings",
+          "json": {
+            "status": "In Progress",
+            "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/edit",
+          "json": {
+            "isbn13": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publication_year": 2006,
+            "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/export/csv"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "text/csv",
+        "headers": {
+          "content-disposition": "attachment; filename=book-lamp-export.csv",
+          "cache-control": "private, no-store"
+        },
+        "body": "﻿ISBN-13,Title,Author,Publication year,Publisher,Series,Description,Category,Language,Page count,Format,Edition,Thumbnail URL,Cover URL,Reading status,Start date,End date,Rating,On reading list,Reading list position\r\n9781635575637,Piranesi,Susanna Clarke,2020,Bloomsbury Publishing,,,Fiction / Fantasy,,,,,,,,,,,Yes,1\r\n9780060512750,The Dispossessed,Ursula K. Le Guin,1974,Harper & Row,,,Fiction / Science Fiction,,,,,,,Completed,2024-03-01,2024-03-20,5,No,\r\n9780765311788,The Final Empire,Brandon Sanderson,2006,Tor Books,Mistborn,,FICTION / Fantasy,,,,,,,In Progress,2024-05-01,,0,No,\r\n"
+      }
+    },
+    {
+      "name": "not authenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/export/csv"
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

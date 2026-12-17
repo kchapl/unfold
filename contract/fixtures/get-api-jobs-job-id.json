@@ -1,0 +1,77 @@
+{
+  "endpoint": "GET /api/jobs/{job_id}",
+  "cases": [
+    {
+      "name": "not found",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/jobs/missing-job"
+      },
+      "response": {
+        "status": 404,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Job not found"
+        }
+      }
+    },
+    {
+      "name": "completed job",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/jobs/contract-job-id"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "completed_at": "2024-01-01T00:00:02+00:00",
+          "created_at": "2024-01-01T00:00:00+00:00",
+          "error": null,
+          "function_name": "fill_missing_covers",
+          "id": "contract-job-id",
+          "progress": 100,
+          "result": "Done.",
+          "started_at": "2024-01-01T00:00:01+00:00",
+          "status": "completed"
+        }
+      },
+      "parity": false,
+      "note": "Job state lives in the server process and is created per request."
+    }
+  ]
+}

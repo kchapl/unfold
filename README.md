@@ -34,8 +34,15 @@ Check the dependency policy:
 sbt dependencyAudit
 ```
 
-CI runs `sbt dependencyAudit test server/assembly` and
-`./scripts/smoke-server.sh`.
+CI runs `sbt dependencyAudit test server/assembly`,
+`./scripts/smoke-server.sh`, and the contract check described in
+[contract/README.md](contract/README.md).
+
+## API contract
+
+The API contract lives in [contract/README.md](contract/README.md). That file
+has the OpenAPI snapshot, fixtures, comparison commands, and regeneration
+steps.
 
 ## End-to-end tests
 

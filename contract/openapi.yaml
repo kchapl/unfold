@@ -1,0 +1,2247 @@
+openapi: 3.1.0
+info:
+  title: unfold API
+  version: 0.1.0
+  description: Contract snapshot of the reference Flask app (book-lamp). Every /api route, the TEST_MODE harness, and the
+    legacy redirect endpoints are documented. The SPA shell and static assets are outside the API contract.
+paths:
+  /api/app-info:
+    get:
+      summary: Report the deployed version
+      tags:
+      - app-info
+      responses:
+        '200':
+          description: The deployed version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInfo'
+  /api/auth/google:
+    post:
+      summary: Verify a Google ID token and start a session
+      tags:
+      - auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+      responses:
+        '200':
+          description: The reader is signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        '400':
+          description: The credential is missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: The credential is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Google sign-in is not configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/auth/logout:
+    post:
+      summary: Clear the current session
+      tags:
+      - auth
+      responses:
+        '200':
+          description: The session is cleared
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+  /api/auth/status:
+    get:
+      summary: Return the current sign-in status and Google client ID
+      tags:
+      - auth
+      responses:
+        '200':
+          description: The sign-in status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthStatus'
+  /api/author/{author_slug}:
+    get:
+      summary: Return an author's books
+      tags:
+      - pages
+      parameters:
+      - name: author_slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The author page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorPage'
+        '401': &id001
+          description: The reader is not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+  /api/books:
+    get:
+      summary: List the reader's books, sorted and filtered
+      tags:
+      - catalogue
+      parameters:
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: rating
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The books and filter values
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooksList'
+        '401': *id001
+      security:
+      - sessionCookie: []
+    post:
+      summary: Create a book, or add an existing one to the Reading List
+      tags:
+      - catalogue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookCreateRequest'
+      responses:
+        '200':
+          description: The ISBN was already in the catalogue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '201':
+          description: The book was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400': &id002
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401': *id001
+        '403': &id003
+          description: The CSRF token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No provider found data for the ISBN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: The provider data had no title or author
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': &id006
+          description: The request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: The ISBN lookup failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+      parameters:
+      - &id004
+        name: csrf_token
+        in: cookie
+        required: true
+        description: The CSRF token set by GET /api/csrf-token.
+        schema:
+          type: string
+      - &id005
+        name: X-CSRF-Token
+        in: header
+        required: true
+        description: The CSRF token, matching the csrf_token cookie or session token.
+        schema:
+          type: string
+  /api/books/discover:
+    get:
+      summary: Find books not already in the catalogue
+      tags:
+      - discovery
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The candidate books
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookDiscover'
+        '400': *id002
+        '401': *id001
+        '502':
+          description: Book search is unavailable or failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+  /api/books/fetch-covers:
+    post:
+      summary: Queue a job that fills in missing covers
+      tags:
+      - housekeeping
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FetchCoversRequest'
+      responses:
+        '200':
+          description: The queued job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobQueued'
+        '400': *id002
+        '401': *id001
+        '403': *id003
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
+  /api/books/lookup:
+    get:
+      summary: Look up a book by ISBN without storing it
+      tags:
+      - discovery
+      parameters:
+      - name: isbn
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The provider's data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookCandidate'
+        '400': *id002
+        '401': *id001
+        '502':
+          description: The lookup failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+  /api/books/matches:
+    get:
+      summary: Find candidate editions by title and author
+      tags:
+      - discovery
+      parameters:
+      - name: title
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: author
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The matching editions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookMatches'
+        '400': *id002
+        '401': *id001
+        '502':
+          description: The lookup failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+  /api/books/search:
+    get:
+      summary: Search the reader's books
+      tags:
+      - catalogue
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The matching books
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooksSearch'
+        '401': *id001
+        '500': *id006
+      security:
+      - sessionCookie: []
+  /api/books/{book_id}:
+    get:
+      summary: Return one book with its readings and placard links
+      tags:
+      - catalogue
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: The book
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '401': *id001
+        '404': &id007
+          description: The resource was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+  /api/books/{book_id}/add-to-reading-list:
+    post:
+      summary: Add a book to the Reading List
+      tags:
+      - reading-list
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      responses:
+        '200':
+          description: The book was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401': *id001
+        '403': *id003
+        '500': *id006
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/books/{book_id}/delete:
+    post:
+      summary: Delete a book
+      tags:
+      - catalogue
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      responses:
+        '200':
+          description: The book was deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401': *id001
+        '403': *id003
+        '404': *id007
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/books/{book_id}/edit:
+    post:
+      summary: Edit a book's details
+      tags:
+      - catalogue
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookEditRequest'
+      responses:
+        '200':
+          description: The book was updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '400': *id002
+        '401': *id001
+        '403': *id003
+        '500': *id006
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/books/{book_id}/readings:
+    post:
+      summary: Record a Reading of a book
+      tags:
+      - readings
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadingRequest'
+      responses:
+        '201':
+          description: The Reading was recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reading'
+        '400': *id002
+        '401': *id001
+        '403': *id003
+        '500': *id006
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/books/{book_id}/start-reading:
+    post:
+      summary: Move a book from the Reading List into an In Progress Reading
+      tags:
+      - readings
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      responses:
+        '200':
+          description: The Reading was started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '400': *id002
+        '401': *id001
+        '403': *id003
+        '500': *id006
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/csrf-token:
+    get:
+      summary: Return the CSRF token and set the csrf_token cookie
+      tags:
+      - auth
+      responses:
+        '200':
+          description: The CSRF token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfToken'
+          headers:
+            Set-Cookie:
+              required: true
+              schema:
+                type: string
+  /api/dashboard:
+    get:
+      summary: Return the dashboard statistics
+      tags:
+      - stats
+      responses:
+        '200':
+          description: The dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+        '401': *id001
+      security:
+      - sessionCookie: []
+  /api/export/csv:
+    get:
+      summary: Export the catalogue, readings and Reading List as CSV
+      tags:
+      - housekeeping
+      responses:
+        '200':
+          description: UTF-8 CSV with a byte-order mark
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401': *id001
+      security:
+      - sessionCookie: []
+  /api/history:
+    get:
+      summary: Return the Reading Log with filters and sorting
+      tags:
+      - stats
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: min_rating
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The Reading Log
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingHistory'
+        '401': *id001
+      security:
+      - sessionCookie: []
+  /api/jobs/{job_id}:
+    get:
+      summary: Return the status of a background job
+      tags:
+      - housekeeping
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '404':
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/publisher/{publisher_slug_path}:
+    get:
+      summary: Return a publisher's books
+      tags:
+      - pages
+      parameters:
+      - name: publisher_slug_path
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The publisher page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublisherPage'
+        '401': *id001
+      security:
+      - sessionCookie: []
+  /api/reading-list:
+    get:
+      summary: Return the Reading List in order
+      tags:
+      - reading-list
+      responses:
+        '200':
+          description: The Reading List
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingList'
+        '401': *id001
+      security:
+      - sessionCookie: []
+  /api/reading-list/remove/{book_id}:
+    post:
+      summary: Remove a book from the Reading List
+      tags:
+      - reading-list
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      responses:
+        '200':
+          description: The book was removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401': *id001
+        '403': *id003
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/reading-list/reorder:
+    post:
+      summary: Reorder the Reading List
+      tags:
+      - reading-list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: The Reading List was reordered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401': *id001
+        '403': *id003
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
+  /api/readings/{reading_id}/delete:
+    post:
+      summary: Delete a Reading
+      tags:
+      - readings
+      parameters:
+      - name: reading_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      responses:
+        '200':
+          description: The Reading was deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401': *id001
+        '403': *id003
+        '404': *id007
+        '500': *id006
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/readings/{reading_id}/edit:
+    post:
+      summary: Edit a Reading
+      tags:
+      - readings
+      parameters:
+      - name: reading_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadingRequest'
+      responses:
+        '200':
+          description: The Reading was updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '400': *id002
+        '401': *id001
+        '403': *id003
+        '500': *id006
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+  /api/recommendations:
+    get:
+      summary: Return book recommendations and why the list is empty
+      tags:
+      - recommendations
+      responses:
+        '200':
+          description: The recommendations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendations'
+        '401': *id001
+      security:
+      - sessionCookie: []
+  /api/series/{series_slug}:
+    get:
+      summary: Return the books in a series, in reading order
+      tags:
+      - pages
+      parameters:
+      - name: series_slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The series page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeriesPage'
+        '401': *id001
+        '404':
+          description: Series not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+  /api/settings:
+    post:
+      summary: Update reader settings
+      tags:
+      - stats
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsRequest'
+      responses:
+        '200':
+          description: The settings were updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '400':
+          description: No data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401': *id001
+        '403': *id003
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
+  /api/stats:
+    get:
+      summary: Redirect the legacy stats path to the dashboard
+      tags:
+      - stats
+      responses:
+        '301':
+          description: Redirect to /api/dashboard
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /api/dashboard
+          content:
+            text/html:
+              schema:
+                type: string
+  /api/sync/diagnostics:
+    get:
+      summary: Report storage liveness and sign-in state
+      tags:
+      - stats
+      responses:
+        '200':
+          description: The diagnostics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncDiagnostics'
+  /books/import:
+    post:
+      summary: Queue a Libib CSV import
+      tags:
+      - housekeeping
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportForm'
+      responses:
+        '202':
+          description: The import job was queued for a JSON client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobQueued'
+        '302':
+          description: Redirect to the books page with a job id, or to /unauthorised when not signed in (this path is outside
+            /api/)
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /books?job_id={job_id}
+          content:
+            text/html:
+              schema:
+                type: string
+        '400': *id002
+        '403': *id003
+        '500':
+          description: Error starting import.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - sessionCookie: []
+      x-csrf-protected: true
+      parameters:
+      - *id004
+      - *id005
+  /connect:
+    get:
+      summary: Redirect the legacy connect path to the home page
+      tags:
+      - spa
+      responses:
+        '302':
+          description: Redirect to the home page
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /
+          content:
+            text/html:
+              schema:
+                type: string
+  /logout:
+    get:
+      summary: Clear the current session and redirect to the home page
+      tags:
+      - auth
+      responses:
+        '302':
+          description: Redirect to the home page
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /
+          content:
+            text/html:
+              schema:
+                type: string
+  /stats/backfill-categories:
+    get:
+      summary: Queue the category backfill and redirect to the dashboard
+      tags:
+      - housekeeping
+      responses:
+        '302':
+          description: Redirect to the dashboard with a job id, or to /unauthorised when not signed in (this path is outside
+            /api/)
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /dashboard?job_id={job_id}
+          content:
+            text/html:
+              schema:
+                type: string
+      security:
+      - sessionCookie: []
+  /test/connect:
+    get:
+      summary: Sign in the test reader on the TEST_MODE harness
+      tags:
+      - test-harness
+      responses:
+        '302':
+          description: Redirect to the home page
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /
+          content:
+            text/html:
+              schema:
+                type: string
+  /test/disconnect:
+    get:
+      summary: Sign out the test reader on the TEST_MODE harness
+      tags:
+      - test-harness
+      responses:
+        '302':
+          description: Redirect to the home page
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /
+          content:
+            text/html:
+              schema:
+                type: string
+  /test/reset:
+    post:
+      summary: Reset the test store and sign out the test reader
+      tags:
+      - test-harness
+      responses:
+        '200':
+          description: The store was reset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestResetStatus'
+        '500':
+          description: The reset failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestResetStatus'
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
+      additionalProperties: false
+    Success:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+      - success
+      additionalProperties: false
+    Ok:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+      additionalProperties: false
+    AppInfo:
+      type: object
+      properties:
+        version:
+          type: string
+      required:
+      - version
+      additionalProperties: false
+    CsrfToken:
+      type: object
+      properties:
+        csrf_token:
+          type: string
+      required:
+      - csrf_token
+      additionalProperties: false
+    AuthStatus:
+      type: object
+      properties:
+        is_authenticated:
+          type: boolean
+        user:
+          anyOf:
+          - type: object
+            properties:
+              id:
+                type: string
+              email:
+                type: string
+              name:
+                type: string
+            required:
+            - id
+            - email
+            - name
+            additionalProperties: false
+          - type: 'null'
+        google_client_id:
+          type: string
+      required:
+      - is_authenticated
+      - user
+      - google_client_id
+      additionalProperties: false
+    GoogleLoginRequest:
+      type: object
+      properties:
+        credential:
+          type: string
+      required:
+      - credential
+      additionalProperties: false
+    SyncDiagnostics:
+      type: object
+      properties:
+        status:
+          type: string
+        storage:
+          type: string
+      required:
+      - status
+      - storage
+      additionalProperties: false
+    TestResetStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+      required:
+      - status
+      additionalProperties: false
+    Subject:
+      type: object
+      properties:
+        category:
+          type:
+          - string
+          - 'null'
+        main:
+          type:
+          - string
+          - 'null'
+        sub:
+          type:
+          - string
+          - 'null'
+        label:
+          type: string
+      additionalProperties: true
+    AuthorParts:
+      type: object
+      properties:
+        given_names:
+          type:
+          - string
+          - 'null'
+        family_name:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+    CurrentReading:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        start_date:
+          type:
+          - string
+          - 'null'
+        end_date:
+          type:
+          - string
+          - 'null'
+        rating:
+          type:
+          - integer
+          - 'null'
+      additionalProperties: true
+    Reading:
+      type: object
+      properties:
+        id:
+          type: integer
+        book_id:
+          type: integer
+        status:
+          type: string
+        start_date:
+          type: string
+        end_date:
+          type:
+          - string
+          - 'null'
+        rating:
+          type: integer
+        created_at:
+          type: string
+      required:
+      - id
+      - book_id
+      - status
+      - start_date
+      - end_date
+      - rating
+      - created_at
+      additionalProperties: false
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        isbn13:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type:
+          - string
+          - 'null'
+        author:
+          type: string
+        authors:
+          type: array
+          items:
+            type: string
+        publication_year:
+          type:
+          - integer
+          - 'null'
+        thumbnail_url:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+        publisher:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        series:
+          type:
+          - string
+          - 'null'
+        bisac_category:
+          type:
+          - string
+          - 'null'
+        bisac_main_category:
+          type:
+          - string
+          - 'null'
+        bisac_sub_category:
+          type:
+          - string
+          - 'null'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subject'
+        language:
+          type:
+          - string
+          - 'null'
+        page_count:
+          type:
+          - integer
+          - 'null'
+        physical_format:
+          type:
+          - string
+          - 'null'
+        edition:
+          type:
+          - string
+          - 'null'
+        cover_url:
+          type:
+          - string
+          - 'null'
+        latest_status:
+          type:
+          - string
+          - 'null'
+        current_reading:
+          anyOf:
+          - $ref: '#/components/schemas/CurrentReading'
+          - type: 'null'
+        reading_count:
+          type: integer
+        readings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reading'
+        is_planned:
+          type: boolean
+        bisac_category_label:
+          type: string
+        physical_format_label:
+          type:
+          - string
+          - 'null'
+        publisher_slug:
+          type: string
+        in_reading_list:
+          type: boolean
+        is_owned:
+          type: boolean
+      required:
+      - id
+      - isbn13
+      - title
+      - author
+      - authors
+      additionalProperties: true
+    BookCandidate:
+      type: object
+      properties:
+        isbn13:
+          type:
+          - string
+          - 'null'
+        title:
+          type:
+          - string
+          - 'null'
+        subtitle:
+          type:
+          - string
+          - 'null'
+        author:
+          type:
+          - string
+          - 'null'
+        authors:
+          type: array
+          items:
+            type: string
+        publication_year:
+          type:
+          - integer
+          - 'null'
+        publish_date:
+          type:
+          - string
+          - 'null'
+        publisher:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        thumbnail_url:
+          type:
+          - string
+          - 'null'
+        cover_url:
+          type:
+          - string
+          - 'null'
+        bisac_category:
+          type:
+          - string
+          - 'null'
+        bisac_main_category:
+          type:
+          - string
+          - 'null'
+        bisac_sub_category:
+          type:
+          - string
+          - 'null'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subject'
+        language:
+          type:
+          - string
+          - 'null'
+        page_count:
+          type:
+          - integer
+          - 'null'
+        physical_format:
+          type:
+          - string
+          - 'null'
+        edition:
+          type:
+          - string
+          - 'null'
+        id:
+          type:
+          - integer
+          - 'null'
+        is_owned:
+          type: boolean
+        in_reading_list:
+          type: boolean
+      additionalProperties: true
+    BookCreateRequest:
+      type: object
+      properties:
+        isbn:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type:
+          - string
+          - 'null'
+        author:
+          type: string
+        authors:
+          type: array
+          items:
+            type: string
+        author_parts:
+          type: array
+          items:
+            anyOf:
+            - $ref: '#/components/schemas/AuthorParts'
+            - type: 'null'
+        publisher:
+          type:
+          - string
+          - 'null'
+        publication_year:
+          type:
+          - integer
+          - 'null'
+        thumbnail_url:
+          type:
+          - string
+          - 'null'
+        cover_url:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        bisac_category:
+          type:
+          - string
+          - 'null'
+        subjects:
+          type: array
+          items:
+            anyOf:
+            - $ref: '#/components/schemas/Subject'
+            - type: string
+        physical_format:
+          type:
+          - string
+          - 'null'
+      required:
+      - isbn
+      additionalProperties: true
+      if:
+        required:
+        - title
+        properties:
+          title:
+            type: string
+            minLength: 1
+      then:
+        anyOf:
+        - required:
+          - author
+          properties:
+            author:
+              type: string
+              minLength: 1
+        - required:
+          - authors
+          properties:
+            authors:
+              type: array
+              items:
+                type: string
+              minItems: 1
+    BookEditRequest:
+      type: object
+      properties:
+        isbn13:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{13}$
+        title:
+          type: string
+          minLength: 1
+        subtitle:
+          type:
+          - string
+          - 'null'
+        author:
+          type: string
+        authors:
+          type: array
+          items:
+            type: string
+        author_parts:
+          type: array
+          items:
+            anyOf:
+            - $ref: '#/components/schemas/AuthorParts'
+            - type: 'null'
+        publication_year:
+          type:
+          - integer
+          - 'null'
+        thumbnail_url:
+          type:
+          - string
+          - 'null'
+        publisher:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        series:
+          type:
+          - string
+          - 'null'
+        bisac_category:
+          type:
+          - string
+          - 'null'
+        physical_format:
+          type:
+          - string
+          - 'null'
+        cover_url:
+          type:
+          - string
+          - 'null'
+      required:
+      - isbn13
+      - title
+      additionalProperties: true
+      anyOf:
+      - required:
+        - author
+        properties:
+          author:
+            type: string
+            minLength: 1
+      - required:
+        - authors
+        properties:
+          authors:
+            type: array
+            items:
+              type: string
+            minItems: 1
+    ReadingRequest:
+      type: object
+      properties:
+        status:
+          type: string
+        start_date:
+          type: string
+        end_date:
+          type:
+          - string
+          - 'null'
+        rating:
+          type: integer
+      required:
+      - status
+      - start_date
+      additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            status:
+              enum:
+              - Completed
+              - Abandoned
+          required:
+          - status
+        then:
+          required:
+          - end_date
+          properties:
+            end_date:
+              type: string
+              minLength: 1
+      - if:
+          properties:
+            rating:
+              type: integer
+              minimum: 1
+          required:
+          - rating
+        then:
+          required:
+          - status
+          properties:
+            status:
+              const: Completed
+    ReorderRequest:
+      type: object
+      properties:
+        book_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - book_ids
+      additionalProperties: false
+    SettingsRequest:
+      type: object
+      properties:
+        theme:
+          type: string
+          enum:
+          - light
+          - dark
+          - system
+      additionalProperties: true
+      minProperties: 1
+    FetchCoversRequest:
+      type: object
+      properties:
+        book_ids:
+          type: array
+          items:
+            type: integer
+      additionalProperties: false
+    ImportForm:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        fetch_metadata:
+          type: string
+      required:
+      - file
+      additionalProperties: false
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending
+          - running
+          - completed
+          - failed
+        function_name:
+          type: string
+        created_at:
+          type: string
+        started_at:
+          type:
+          - string
+          - 'null'
+        completed_at:
+          type:
+          - string
+          - 'null'
+        progress:
+          type: integer
+        result:
+          type:
+          - string
+          - 'null'
+        error:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - status
+      - function_name
+      - created_at
+      - progress
+      additionalProperties: false
+    JobQueued:
+      type: object
+      properties:
+        job_id:
+          type: string
+      required:
+      - job_id
+      additionalProperties: false
+    BooksList:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+        sort:
+          type: string
+        sort_options:
+          type: object
+          additionalProperties:
+            type: string
+        filters:
+          type: object
+          properties:
+            status:
+              type:
+              - string
+              - 'null'
+            year:
+              type:
+              - string
+              - 'null'
+            month:
+              type:
+              - string
+              - 'null'
+            rating:
+              type:
+              - string
+              - 'null'
+            category:
+              type:
+              - string
+              - 'null'
+          required:
+          - status
+          - year
+          - month
+          - rating
+          - category
+          additionalProperties: false
+        categories:
+          type: array
+          items:
+            type: string
+      required:
+      - books
+      - sort
+      - sort_options
+      - filters
+      - categories
+      additionalProperties: false
+    BooksSearch:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+        search_query:
+          type: string
+      required:
+      - books
+      - search_query
+      additionalProperties: false
+    BookMatches:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookCandidate'
+      required:
+      - books
+      additionalProperties: false
+    BookDiscover:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookCandidate'
+        query:
+          type: string
+      required:
+      - books
+      - query
+      additionalProperties: false
+    ReadingList:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReadingListBook'
+      required:
+      - books
+      additionalProperties: false
+    ReadingListBook:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subtitle:
+          type:
+          - string
+          - 'null'
+        author:
+          type: string
+        thumbnail_url:
+          type:
+          - string
+          - 'null'
+        has_open_reading:
+          type: boolean
+      required:
+      - id
+      - title
+      - author
+      - has_open_reading
+      additionalProperties: false
+    ReadingHistory:
+      type: object
+      properties:
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEntry'
+        statuses:
+          type: array
+          items:
+            type: string
+        filters:
+          type: object
+          properties:
+            status:
+              type:
+              - string
+              - 'null'
+            rating:
+              type:
+              - integer
+              - 'null'
+            year:
+              type:
+              - string
+              - 'null'
+            sort:
+              type: string
+          required:
+          - status
+          - rating
+          - year
+          - sort
+          additionalProperties: false
+      required:
+      - history
+      - statuses
+      - filters
+      additionalProperties: false
+    HistoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        book_id:
+          type: integer
+        status:
+          type: string
+        start_date:
+          type: string
+        end_date:
+          type:
+          - string
+          - 'null'
+        rating:
+          type: integer
+        created_at:
+          type: string
+        book_title:
+          type: string
+        book_title_main:
+          type: string
+        book_subtitle:
+          type:
+          - string
+          - 'null'
+        book_author:
+          type: string
+        book_authors:
+          type: array
+          items:
+            type: string
+        book_thumbnail_url:
+          type:
+          - string
+          - 'null'
+        book_cover_url:
+          type:
+          - string
+          - 'null'
+        book_publication_year:
+          type:
+          - integer
+          - 'null'
+        latest_status:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - book_id
+      - status
+      - start_date
+      - end_date
+      - rating
+      - created_at
+      - book_title
+      - book_title_main
+      - book_subtitle
+      - book_author
+      - book_authors
+      - book_thumbnail_url
+      - book_cover_url
+      - book_publication_year
+      - latest_status
+      additionalProperties: true
+    AuthorPage:
+      type: object
+      properties:
+        author_name:
+          type: string
+        read_books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+        reading_list_books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+        unread_books:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookCandidate'
+      required:
+      - author_name
+      - read_books
+      - reading_list_books
+      - unread_books
+      additionalProperties: false
+    PublisherPage:
+      type: object
+      properties:
+        publisher_name:
+          type: string
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+      required:
+      - publisher_name
+      - books
+      additionalProperties: false
+    SeriesPage:
+      type: object
+      properties:
+        series_name:
+          type: string
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+      required:
+      - series_name
+      - books
+      additionalProperties: false
+    DashboardStats:
+      type: object
+      properties:
+        total_books:
+          type: integer
+        total_authors:
+          type: integer
+        total_records:
+          type: integer
+        avg_rating:
+          type: number
+        status_counts:
+          type: object
+          additionalProperties:
+            type: integer
+        rating_distribution:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+        top_authors:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountItem'
+        top_publishers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountItem'
+        category_distribution:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabelCountItem'
+        max_category_count:
+          type: integer
+        yearly_counts:
+          type: array
+          items:
+            type: array
+            items: {}
+        max_year_count:
+          type: integer
+        monthly_counts:
+          type: array
+          items:
+            type: object
+            properties:
+              index:
+                type: integer
+              name:
+                type: string
+              count:
+                type: integer
+            required:
+            - index
+            - name
+            - count
+            additionalProperties: false
+        max_month_count:
+          type: integer
+        total_pages_read:
+          type: integer
+        avg_pages_per_book:
+          type: number
+        avg_reading_time_days:
+          type: number
+        total_reading_days:
+          type: integer
+        current_streak:
+          type: integer
+        longest_streak:
+          type: integer
+        yearly_goal:
+          type:
+          - integer
+          - 'null'
+        books_this_year:
+          type: integer
+        goal_progress_percent:
+          type: number
+        format_distribution:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabelCountItem'
+        language_distribution:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabelCountItem'
+        top_series:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+              books:
+                type: array
+                items:
+                  type: string
+            required:
+            - name
+            - count
+            - books
+            additionalProperties: false
+        category_details:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              count:
+                type: integer
+              subcategories:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CountItem'
+            required:
+            - label
+            - count
+            - subcategories
+            additionalProperties: false
+        year_comparison:
+          type: object
+          properties:
+            current_year:
+              type: integer
+            previous_year:
+              type: integer
+            percentage_change:
+              type: number
+          required:
+          - current_year
+          - previous_year
+          - percentage_change
+          additionalProperties: false
+        reading_pace_monthly:
+          type: number
+        reading_pace_annualised:
+          type: number
+        last_record_date:
+          type:
+          - string
+          - 'null'
+      required:
+      - total_books
+      - total_authors
+      - total_records
+      - avg_rating
+      - status_counts
+      - rating_distribution
+      - top_authors
+      - top_publishers
+      - category_distribution
+      - monthly_counts
+      - total_pages_read
+      - avg_pages_per_book
+      - avg_reading_time_days
+      - total_reading_days
+      - current_streak
+      - longest_streak
+      - books_this_year
+      - goal_progress_percent
+      - format_distribution
+      - language_distribution
+      - top_series
+      - category_details
+      - year_comparison
+      - reading_pace_monthly
+      - reading_pace_annualised
+      - last_record_date
+      additionalProperties: false
+    CountItem:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - name
+      - count
+      additionalProperties: false
+    LabelCountItem:
+      type: object
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+      required:
+      - label
+      - count
+      additionalProperties: false
+    Recommendations:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recommendation'
+        state:
+          type: string
+      required:
+      - recommendations
+      - state
+      additionalProperties: false
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        isbn13:
+          type: string
+        justification:
+          type: string
+        created_at:
+          type: string
+      required:
+      - title
+      - author
+      - isbn13
+      - justification
+      additionalProperties: true
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session

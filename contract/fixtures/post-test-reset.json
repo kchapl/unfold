@@ -1,0 +1,21 @@
+{
+  "endpoint": "POST /test/reset",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [],
+      "request": {
+        "method": "POST",
+        "path": "/test/reset"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "status": "ok"
+        }
+      }
+    }
+  ]
+}

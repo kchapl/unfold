@@ -1,0 +1,94 @@
+{
+  "endpoint": "POST /api/auth/google",
+  "cases": [
+    {
+      "name": "missing credential",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/google",
+        "json": {}
+      },
+      "response": {
+        "status": 400,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Missing credential"
+        }
+      }
+    },
+    {
+      "name": "google sign-in not configured",
+      "setup": [],
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/google",
+        "json": {
+          "credential": "token"
+        }
+      },
+      "response": {
+        "status": 503,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Google sign-in is not configured. Set GOOGLE_CLIENT_ID in .env to a real OAuth client ID and restart the app."
+        }
+      },
+      "parity": false,
+      "note": "The parity run configures GOOGLE_CLIENT_ID so sign-in is enabled."
+    },
+    {
+      "name": "invalid credential",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/google",
+        "json": {
+          "credential": "bad-token"
+        }
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Invalid credential"
+        }
+      },
+      "parity": false,
+      "note": "The parity run uses a configured client ID and cannot verify a canned token."
+    }
+  ]
+}

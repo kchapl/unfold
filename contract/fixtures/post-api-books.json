@@ -1,0 +1,557 @@
+{
+  "endpoint": "POST /api/books",
+  "cases": [
+    {
+      "name": "manual entry",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780141439600",
+          "title": "A New Book",
+          "author": "Some Author",
+          "publisher": "Example Press",
+          "publication_year": 2024
+        }
+      },
+      "response": {
+        "status": 201,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "author": "Some Author",
+          "authors": [
+            "Some Author"
+          ],
+          "bisac_category": null,
+          "bisac_main_category": null,
+          "bisac_sub_category": null,
+          "cover_url": null,
+          "created_at": "2024-01-01T00:00:00",
+          "description": null,
+          "edition": null,
+          "id": 1,
+          "isbn13": "9780141439600",
+          "language": null,
+          "page_count": null,
+          "physical_format": null,
+          "publication_year": 2024,
+          "publisher": "Example Press",
+          "series": null,
+          "subjects": [],
+          "subtitle": null,
+          "thumbnail_url": null,
+          "title": "A New Book"
+        }
+      }
+    },
+    {
+      "name": "existing isbn",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9781635575637",
+            "title": "Piranesi",
+            "author": "Susanna Clarke",
+            "publisher": "Bloomsbury Publishing",
+            "publication_year": 2020,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780060512750",
+            "title": "The Dispossessed",
+            "author": "Ursula K. Le Guin",
+            "publisher": "Harper & Row",
+            "publication_year": 1974,
+            "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publisher": "Tor Books",
+            "publication_year": 2006,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/2/readings",
+          "json": {
+            "status": "Completed",
+            "start_date": "2024-03-01",
+            "end_date": "2024-03-20",
+            "rating": 5
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/readings",
+          "json": {
+            "status": "In Progress",
+            "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/edit",
+          "json": {
+            "isbn13": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publication_year": 2006,
+            "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9781635575637"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "author": "Susanna Clarke",
+          "authors": [
+            "Susanna Clarke"
+          ],
+          "bisac_category": "Fiction / Fantasy",
+          "bisac_main_category": "FICTION",
+          "bisac_sub_category": "Fantasy",
+          "cover_url": null,
+          "created_at": "2024-01-01T00:00:00",
+          "description": null,
+          "edition": null,
+          "id": 1,
+          "isbn13": "9781635575637",
+          "language": null,
+          "page_count": null,
+          "physical_format": null,
+          "publication_year": 2020,
+          "publisher": "Bloomsbury Publishing",
+          "series": null,
+          "subjects": [
+            {
+              "category": "Fiction / Fantasy",
+              "main": "FICTION",
+              "sub": "Fantasy"
+            }
+          ],
+          "subtitle": null,
+          "thumbnail_url": null,
+          "title": "Piranesi"
+        }
+      }
+    },
+    {
+      "name": "test isbn",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780000000000"
+        }
+      },
+      "response": {
+        "status": 201,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "author": "Test Author",
+          "authors": [
+            "Test Author"
+          ],
+          "bisac_category": null,
+          "bisac_main_category": null,
+          "bisac_sub_category": null,
+          "cover_url": null,
+          "created_at": "2024-01-01T00:00:00",
+          "description": null,
+          "edition": null,
+          "id": 1,
+          "isbn13": "9780000000000",
+          "language": null,
+          "page_count": null,
+          "physical_format": null,
+          "publication_year": 2019,
+          "publisher": null,
+          "series": null,
+          "subjects": [],
+          "subtitle": null,
+          "thumbnail_url": "http://example.com/thumb.jpg",
+          "title": "Test Book"
+        }
+      }
+    },
+    {
+      "name": "missing isbn",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "title": "No ISBN",
+          "author": "Nobody"
+        }
+      },
+      "response": {
+        "status": 400,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "isbn is required"
+        }
+      }
+    },
+    {
+      "name": "missing author",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780060853984",
+          "title": "Nobody Wrote This"
+        }
+      },
+      "response": {
+        "status": 400,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "at least one author is required"
+        }
+      }
+    },
+    {
+      "name": "provider has no data",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780306406157"
+        }
+      },
+      "response": {
+        "status": 404,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "No book data found for ISBN 9780306406157"
+        }
+      },
+      "parity": false,
+      "note": "Recorded with a stubbed provider that returns no data."
+    },
+    {
+      "name": "provider lookup fails",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780306406157"
+        }
+      },
+      "response": {
+        "status": 502,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "ISBN lookup failed"
+        }
+      },
+      "parity": false,
+      "note": "Recorded with a stubbed provider that raises an error."
+    },
+    {
+      "name": "provider data lacks title or author",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780306406157"
+        }
+      },
+      "response": {
+        "status": 422,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Could not determine title or author for this ISBN"
+        }
+      },
+      "parity": false,
+      "note": "Recorded with a stubbed provider answer that has no title or author."
+    },
+    {
+      "name": "malformed author parts",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780141439600",
+          "title": "A New Book",
+          "author": "Some Author",
+          "author_parts": {
+            "given_names": "Some"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "author_parts must be a list parallel to authors"
+        }
+      }
+    },
+    {
+      "name": "csrf token missing",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780141439600",
+          "title": "A New Book",
+          "author": "Some Author"
+        }
+      },
+      "response": {
+        "status": 403,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "CSRF token validation failed"
+        }
+      },
+      "parity": false,
+      "note": "The TEST_MODE harness bypasses CSRF protection."
+    },
+    {
+      "name": "not authenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/books",
+        "json": {
+          "isbn": "9780141439600",
+          "title": "A New Book",
+          "author": "Some Author"
+        }
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

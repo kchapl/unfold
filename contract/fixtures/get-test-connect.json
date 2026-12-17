@@ -1,0 +1,29 @@
+{
+  "endpoint": "GET /test/connect",
+  "cases": [
+    {
+      "name": "redirect",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/test/connect"
+      },
+      "response": {
+        "status": 302,
+        "mimetype": "text/html",
+        "headers": {
+          "location": "/"
+        },
+        "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+      }
+    }
+  ]
+}

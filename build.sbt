@@ -73,6 +73,7 @@ lazy val server = project
       "com.softwaremill.sttp.tapir" %% "tapir-core" % tapirVersion,
       "com.softwaremill.sttp.tapir" %% "tapir-netty-server-sync" % tapirVersion,
       "com.softwaremill.sttp.tapir" %% "tapir-json-upickle" % tapirVersion,
+      "com.softwaremill.sttp.tapir" %% "tapir-openapi-docs" % tapirVersion,
       "com.softwaremill.ox" %% "core" % oxVersion,
       "org.scalikejdbc" %% "scalikejdbc" % scalikejdbcVersion,
       "com.zaxxer" % "HikariCP" % hikariVersion,
@@ -122,6 +123,8 @@ lazy val mcp = project
   )
 
 val dependencyAudit = taskKey[Unit]("Check dependencies against ADR-0007.")
+val generateOpenApi = taskKey[Unit]("Generate OpenAPI JSON from the Tapir endpoint definitions.")
+val openApiOutput = settingKey[String]("Output path for the generated OpenAPI JSON.")
 
 lazy val root = project
   .in(file("."))
@@ -130,6 +133,11 @@ lazy val root = project
     commonSettings,
     name := "unfold",
     publish / skip := true,
+    openApiOutput := ((server / Compile / target).value / "openapi.json").getAbsolutePath,
+    generateOpenApi := Def.taskDyn {
+      (server / Compile / runMain)
+        .toTask(" unfold.server.GenerateOpenApi " + "\"" + openApiOutput.value + "\"")
+    }.value,
     dependencyAudit := {
       val sharedJvmReport = (shared.jvm / update).value
       val sharedJsReport = (shared.js / update).value
@@ -180,4 +188,4 @@ lazy val root = project
   )
 
 addCommandAlias("serve", ";server/run")
-addCommandAlias("ci", ";dependencyAudit;test;server/assembly")
+addCommandAlias("ci", ";dependencyAudit;generateOpenApi;test;server/assembly")

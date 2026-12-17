@@ -1,0 +1,36 @@
+{
+  "endpoint": "GET /api/stats",
+  "cases": [
+    {
+      "name": "redirect",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/stats"
+      },
+      "response": {
+        "status": 301,
+        "mimetype": "text/html",
+        "headers": {
+          "location": "/api/dashboard"
+        },
+        "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/api/dashboard\">/api/dashboard</a>. If not, click the link.\n"
+      }
+    }
+  ]
+}

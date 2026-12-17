@@ -1,0 +1,353 @@
+{
+  "endpoint": "GET /api/history",
+  "cases": [
+    {
+      "name": "ok",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9781635575637",
+            "title": "Piranesi",
+            "author": "Susanna Clarke",
+            "publisher": "Bloomsbury Publishing",
+            "publication_year": 2020,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780060512750",
+            "title": "The Dispossessed",
+            "author": "Ursula K. Le Guin",
+            "publisher": "Harper & Row",
+            "publication_year": 1974,
+            "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publisher": "Tor Books",
+            "publication_year": 2006,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/2/readings",
+          "json": {
+            "status": "Completed",
+            "start_date": "2024-03-01",
+            "end_date": "2024-03-20",
+            "rating": 5
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/readings",
+          "json": {
+            "status": "In Progress",
+            "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/edit",
+          "json": {
+            "isbn13": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publication_year": 2006,
+            "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/history"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "filters": {
+            "rating": null,
+            "sort": "date_desc",
+            "status": null,
+            "year": null
+          },
+          "history": [
+            {
+              "book_author": "Brandon Sanderson",
+              "book_authors": [
+                "Brandon Sanderson"
+              ],
+              "book_cover_url": null,
+              "book_id": 3,
+              "book_publication_year": 2006,
+              "book_subtitle": null,
+              "book_thumbnail_url": null,
+              "book_title": "The Final Empire",
+              "book_title_main": "The Final Empire",
+              "created_at": "2024-01-01T00:00:00",
+              "end_date": null,
+              "id": 2,
+              "latest_status": "In Progress",
+              "rating": 0,
+              "start_date": "2024-05-01",
+              "status": "In Progress"
+            },
+            {
+              "book_author": "Ursula K. Le Guin",
+              "book_authors": [
+                "Ursula K. Le Guin"
+              ],
+              "book_cover_url": null,
+              "book_id": 2,
+              "book_publication_year": 1974,
+              "book_subtitle": null,
+              "book_thumbnail_url": null,
+              "book_title": "The Dispossessed",
+              "book_title_main": "The Dispossessed",
+              "created_at": "2024-01-01T00:00:00",
+              "end_date": "2024-03-20",
+              "id": 1,
+              "latest_status": "Completed",
+              "rating": 5,
+              "start_date": "2024-03-01",
+              "status": "Completed"
+            }
+          ],
+          "statuses": [
+            "Completed",
+            "In Progress"
+          ]
+        }
+      }
+    },
+    {
+      "name": "filtered",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/test/connect",
+          "response": {
+            "status": 302
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9781635575637",
+            "title": "Piranesi",
+            "author": "Susanna Clarke",
+            "publisher": "Bloomsbury Publishing",
+            "publication_year": 2020,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780060512750",
+            "title": "The Dispossessed",
+            "author": "Ursula K. Le Guin",
+            "publisher": "Harper & Row",
+            "publication_year": 1974,
+            "bisac_category": "Fiction / Science Fiction"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books",
+          "json": {
+            "isbn": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publisher": "Tor Books",
+            "publication_year": 2006,
+            "bisac_category": "Fiction / Fantasy"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/2/readings",
+          "json": {
+            "status": "Completed",
+            "start_date": "2024-03-01",
+            "end_date": "2024-03-20",
+            "rating": 5
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/reading-list/remove/2",
+          "response": {
+            "status": 200
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/readings",
+          "json": {
+            "status": "In Progress",
+            "start_date": "2024-05-01"
+          },
+          "response": {
+            "status": 201
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/books/3/edit",
+          "json": {
+            "isbn13": "9780765311788",
+            "title": "The Final Empire",
+            "author": "Brandon Sanderson",
+            "publication_year": 2006,
+            "series": "Mistborn"
+          },
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/history?status=Completed&sort=title"
+      },
+      "response": {
+        "status": 200,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "filters": {
+            "rating": null,
+            "sort": "title",
+            "status": "Completed",
+            "year": null
+          },
+          "history": [
+            {
+              "book_author": "Ursula K. Le Guin",
+              "book_authors": [
+                "Ursula K. Le Guin"
+              ],
+              "book_cover_url": null,
+              "book_id": 2,
+              "book_publication_year": 1974,
+              "book_subtitle": null,
+              "book_thumbnail_url": null,
+              "book_title": "The Dispossessed",
+              "book_title_main": "The Dispossessed",
+              "created_at": "2024-01-01T00:00:00",
+              "end_date": "2024-03-20",
+              "id": 1,
+              "latest_status": "Completed",
+              "rating": 5,
+              "start_date": "2024-03-01",
+              "status": "Completed"
+            }
+          ],
+          "statuses": [
+            "Completed",
+            "In Progress"
+          ]
+        }
+      }
+    },
+    {
+      "name": "not authenticated",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/test/reset",
+          "response": {
+            "status": 200
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/history"
+      },
+      "response": {
+        "status": 401,
+        "mimetype": "application/json",
+        "headers": {},
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

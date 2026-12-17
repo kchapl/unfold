@@ -13,14 +13,17 @@ of steps with a clear finish line for each step.
 
 ## Current position
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-16.
 
 - **Step 1:** Done on 2026-12-15.
 - **Step 2:** Done on 2026-12-15. Commit `6c8dd38`. Local checks pass and the
   GitHub Actions [CI run
   49657923782](https://github.com/kchapl/unfold/actions/runs/49657923782)
   passed.
-- **Next:** Step 3, Freeze the API contract.
+- **Step 3:** Done on 2026-12-16. The API contract snapshot, fixtures, Tapir
+  OpenAPI generation, and comparison scripts are in place. See
+  [contract/README.md](../contract/README.md) for current counts and commands.
+- **Next:** Step 4, Port `shared`.
 
 ## Rules that hold for every step
 
@@ -194,6 +197,11 @@ exists.
 
 **Done when:** the snapshot and fixtures are committed, the diff scripts run,
 and their output names what is still missing.
+
+**Status:** Done on 2026-12-16. The snapshot, fixtures, diff check, and response
+comparison script are committed. CI runs the OpenAPI diff check. See
+[contract/README.md](../contract/README.md) for current counts and commands and
+[ADR-0015](decisions/0015-openapi-contract-tooling.md) for the design.
 
 ### Step 4. Port `shared`
 
