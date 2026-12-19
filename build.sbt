@@ -6,21 +6,21 @@ ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / organization := "unfold"
 ThisBuild / version      := "0.1.0-SNAPSHOT"
 
-val upickleVersion     = "4.4.3"
-val sttpVersion        = "4.1.6"
-val osLibVersion       = "0.11.10"
-val munitVersion       = "1.3.6"
-val tapirVersion       = "1.14.3"
-val oxVersion          = "1.1.3"
-val chimpVersion       = "0.6.0"
-val scalikejdbcVersion = "4.3.5"
-val hikariVersion      = "7.1.0"
-val postgresVersion    = "42.7.15"
-val flywayVersion      = "13.14.0"
-val circeVersion       = "0.14.17"
-val laminarVersion     = "17.2.1"
-val waypointVersion    = "9.0.0"
-val scalajsDomVersion  = "2.8.1"
+val sttpVersion         = "4.1.6"
+val osLibVersion        = "0.11.10"
+val munitVersion        = "1.3.6"
+val tapirVersion        = "1.14.3"
+val oxVersion           = "1.1.3"
+val chimpVersion        = "0.6.0"
+val scalikejdbcVersion  = "4.3.5"
+val hikariVersion       = "7.1.0"
+val postgresVersion     = "42.7.15"
+val flywayVersion       = "13.14.0"
+val circeVersion        = "0.14.17"
+val openapiCirceVersion = "0.12.1"
+val laminarVersion      = "17.2.1"
+val waypointVersion     = "9.0.0"
+val scalajsDomVersion   = "2.8.1"
 
 val commonSettings = Seq(
   scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-no-indent")
@@ -33,8 +33,10 @@ lazy val shared = crossProject(JVMPlatform, JSPlatform)
     commonSettings,
     name := "unfold-shared",
     libraryDependencies ++= Seq(
-      "com.lihaoyi"   %%% "upickle" % upickleVersion,
-      "org.scalameta" %%% "munit"   % munitVersion % Test
+      "io.circe"      %%% "circe-core"    % circeVersion,
+      "io.circe"      %%% "circe-generic" % circeVersion,
+      "io.circe"      %%% "circe-parser"  % circeVersion,
+      "org.scalameta" %%% "munit"         % munitVersion % Test
     )
   )
 
@@ -47,12 +49,14 @@ lazy val web = project
     name                            := "unfold-web",
     scalaJSUseMainModuleInitializer := true,
     libraryDependencies ++= Seq(
-      "com.raquo"                     %%% "laminar"     % laminarVersion,
-      "com.raquo"                     %%% "waypoint"    % waypointVersion,
-      "com.softwaremill.sttp.client4" %%% "core"        % sttpVersion,
-      "com.lihaoyi"                   %%% "upickle"     % upickleVersion,
-      "org.scala-js"                  %%% "scalajs-dom" % scalajsDomVersion,
-      "org.scalameta"                 %%% "munit"       % munitVersion % Test
+      "com.raquo"                     %%% "laminar"       % laminarVersion,
+      "com.raquo"                     %%% "waypoint"      % waypointVersion,
+      "com.softwaremill.sttp.client4" %%% "core"          % sttpVersion,
+      "io.circe"                      %%% "circe-core"    % circeVersion,
+      "io.circe"                      %%% "circe-generic" % circeVersion,
+      "io.circe"                      %%% "circe-parser"  % circeVersion,
+      "org.scala-js"                  %%% "scalajs-dom"   % scalajsDomVersion,
+      "org.scalameta"                 %%% "munit"         % munitVersion % Test
     )
   )
 
@@ -67,13 +71,16 @@ lazy val server = project
     assembly / mainClass       := Some("unfold.server.Main"),
     assembly / assemblyJarName := "unfold-server.jar",
     libraryDependencies ++= Seq(
-      "com.lihaoyi"                   %% "upickle"                    % upickleVersion,
       "com.lihaoyi"                   %% "os-lib"                     % osLibVersion,
       "com.softwaremill.sttp.client4" %% "core"                       % sttpVersion,
       "com.softwaremill.sttp.tapir"   %% "tapir-core"                 % tapirVersion,
       "com.softwaremill.sttp.tapir"   %% "tapir-netty-server-sync"    % tapirVersion,
-      "com.softwaremill.sttp.tapir"   %% "tapir-json-upickle"         % tapirVersion,
+      "com.softwaremill.sttp.tapir"   %% "tapir-json-circe"           % tapirVersion,
       "com.softwaremill.sttp.tapir"   %% "tapir-openapi-docs"         % tapirVersion,
+      "com.softwaremill.sttp.apispec" %% "openapi-circe"              % openapiCirceVersion,
+      "io.circe"                      %% "circe-core"                 % circeVersion,
+      "io.circe"                      %% "circe-generic"              % circeVersion,
+      "io.circe"                      %% "circe-parser"               % circeVersion,
       "com.softwaremill.ox"           %% "core"                       % oxVersion,
       "org.scalikejdbc"               %% "scalikejdbc"                % scalikejdbcVersion,
       "com.zaxxer"                     % "HikariCP"                   % hikariVersion,
@@ -159,33 +166,41 @@ lazy val root = project
       val forbiddenEffects = modules.filter { case (_, m) =>
         val org  = m.organization.toLowerCase
         val name = m.name.toLowerCase
-        org.startsWith("dev.zio") || name.startsWith("zio") || name.startsWith("cats-effect")
+        org.startsWith("dev.zio") || org.startsWith("zio") || name.startsWith("zio") || name.startsWith("cats-effect")
+      }
+      val upickleArtifacts = modules.filter { case (_, m) =>
+        val name = m.name.toLowerCase
+        name.startsWith("upickle") || name.startsWith("ujson") || name.startsWith("upack") || name.startsWith("ugen")
       }
       val cats    = modules.filter { case (_, m) => m.name.toLowerCase.startsWith("cats-") }
-      val badCats = cats.filterNot { case (label, m) =>
+      val badCats = cats.filterNot { case (_, m) =>
         val name = m.name.toLowerCase
-        label == "mcp" && (name.startsWith("cats-core") || name.startsWith("cats-kernel"))
+        name.startsWith("cats-core") || name.startsWith("cats-kernel")
       }
-      val circeOutsideMcp = modules.filter { case (label, m) =>
-        label != "mcp" && m.name.toLowerCase.startsWith("circe-")
-      }
-      val catsInMcp = cats.filter(_._1 == "mcp").map(_._2.name).distinct.sorted
+      val circeModules =
+        modules.collect { case (label, m) if m.name.toLowerCase.startsWith("circe-core") => label }.distinct
+      val expectedCirce = Set("sharedJVM", "sharedJS", "web", "server", "mcp")
+      val missingCirce  = expectedCirce -- circeModules.toSet
 
       val problems =
         forbiddenEffects.map { case (label, m) =>
           s"Forbidden effect artifact in $label: ${m.organization}:${m.name}:${m.revision}"
         } ++
-          badCats.map { case (label, m) => s"Cats artifact outside mcp: $label ${m.name}" } ++
-          circeOutsideMcp.map { case (label, m) => s"Circe outside mcp: $label ${m.name}" }
+          upickleArtifacts.map { case (label, m) =>
+            s"Forbidden uPickle artifact in $label: ${m.organization}:${m.name}:${m.revision}"
+          } ++
+          badCats.map { case (label, m) =>
+            s"Disallowed Cats artifact in $label: ${m.name} (only cats-core and cats-kernel are allowed)"
+          }
 
       if (problems.nonEmpty) sys.error("Dependency audit failed:\n" + problems.mkString("\n"))
-      if (!catsInMcp.exists(_.startsWith("cats-core"))) {
-        sys.error("Dependency audit failed: cats-core is not present in mcp")
+      if (missingCirce.nonEmpty) {
+        sys.error(s"Dependency audit failed: Circe is missing from ${missingCirce.toList.sorted.mkString(", ")}")
       }
 
       println(s"Dependency audit passed (${modules.map(_._2.name).distinct.size} distinct artifacts).")
-      println(s"cats in mcp: ${catsInMcp.mkString(", ")}")
-      println("No ZIO or Cats Effect artifacts. Circe and cats-core appear only in mcp.")
+      println(s"cats artifacts: ${cats.map(_._2.name).distinct.sorted.mkString(", ")}")
+      println("No uPickle, ZIO, or Cats Effect artifacts. Circe is present in every module.")
     }
   )
 

@@ -1,14 +1,16 @@
 package unfold.server
 
+import io.circe.Codec as JsonCodec
+import io.circe.derivation.ConfiguredCodec
 import sttp.apispec.openapi.OpenAPI
 import sttp.model.StatusCode
 import sttp.shared.Identity
 import sttp.tapir.*
 import sttp.tapir.docs.openapi.OpenAPIDocsInterpreter
 import sttp.tapir.docs.openapi.OpenAPIDocsOptions
-import sttp.tapir.json.upickle.jsonBody
+import sttp.tapir.json.circe.jsonBody
 import sttp.tapir.server.ServerEndpoint
-import upickle.default.{ReadWriter, macroRW}
+import unfold.shared.JsonCodecs
 
 import java.security.SecureRandom
 import java.util.HexFormat
@@ -16,44 +18,59 @@ import java.util.HexFormat
 private[server] object ApiEndpoints {
   private case class AppInfoResponse(version: String)
   private object AppInfoResponse {
-    given ReadWriter[AppInfoResponse] = macroRW
-    given Schema[AppInfoResponse]     = Schema.derived
+    given JsonCodec.AsObject[AppInfoResponse] = ConfiguredCodec.derived[AppInfoResponse](using JsonCodecs.config)
+    given Schema[AppInfoResponse]             = snakeSchema(Schema.derived[AppInfoResponse])
   }
 
-  private case class CsrfTokenResponse(csrf_token: String)
+  private case class CsrfTokenResponse(csrfToken: String)
   private object CsrfTokenResponse {
-    given ReadWriter[CsrfTokenResponse] = macroRW
-    given Schema[CsrfTokenResponse]     = Schema.derived
+    given JsonCodec.AsObject[CsrfTokenResponse] = ConfiguredCodec.derived[CsrfTokenResponse](using JsonCodecs.config)
+    given Schema[CsrfTokenResponse]             = snakeSchema(Schema.derived[CsrfTokenResponse])
   }
 
   private case class AuthUserResponse(id: String, email: String, name: String)
   private object AuthUserResponse {
-    given ReadWriter[AuthUserResponse] = macroRW
-    given Schema[AuthUserResponse]     = Schema.derived
+    given JsonCodec.AsObject[AuthUserResponse] = ConfiguredCodec.derived[AuthUserResponse](using JsonCodecs.config)
+    given Schema[AuthUserResponse]             = snakeSchema(Schema.derived[AuthUserResponse])
   }
 
   private case class AuthStatusResponse(
-      is_authenticated: Boolean,
+      isAuthenticated: Boolean,
       user: Option[AuthUserResponse],
-      google_client_id: String
+      googleClientId: String
   )
   private object AuthStatusResponse {
-    given ReadWriter[AuthStatusResponse] = macroRW
-    // upickle always writes the user key (null when absent), matching Flask.
-    given Schema[AuthStatusResponse] = Schema.derived[AuthStatusResponse].requireFields("user")
+    given JsonCodec.AsObject[AuthStatusResponse] = ConfiguredCodec.derived[AuthStatusResponse](using JsonCodecs.config)
+    // Circe writes the user key (null when absent), matching Flask.
+    given Schema[AuthStatusResponse] = snakeSchema(Schema.derived[AuthStatusResponse]).requireFields("user")
   }
 
   private case class SyncDiagnosticsResponse(status: String, storage: String)
   private object SyncDiagnosticsResponse {
-    given ReadWriter[SyncDiagnosticsResponse] = macroRW
-    given Schema[SyncDiagnosticsResponse]     = Schema.derived
+    given JsonCodec.AsObject[SyncDiagnosticsResponse] =
+      ConfiguredCodec.derived[SyncDiagnosticsResponse](using JsonCodecs.config)
+    given Schema[SyncDiagnosticsResponse] = snakeSchema(Schema.derived[SyncDiagnosticsResponse])
   }
 
   private case class OkResponse(ok: Boolean)
   private object OkResponse {
-    given ReadWriter[OkResponse] = macroRW
-    given Schema[OkResponse]     = Schema.derived
+    given JsonCodec.AsObject[OkResponse] = ConfiguredCodec.derived[OkResponse](using JsonCodecs.config)
+    given Schema[OkResponse]             = snakeSchema(Schema.derived[OkResponse])
   }
+
+  private def snakeSchema[A](schema: Schema[A]): Schema[A] =
+    schema.schemaType match {
+      case product: SchemaType.SProduct[A] =>
+        val fields = product.fields.map(field =>
+          SchemaType.SProductField(
+            FieldName(JsonCodecs.wireName(field.name.name)),
+            field.schema,
+            field.get
+          )
+        )
+        schema.copy(schemaType = SchemaType.SProduct(fields))
+      case _ => schema
+    }
 
   extension [A](schema: Schema[A]) {
     private def requireFields(names: String*): Schema[A] =
@@ -153,9 +170,9 @@ private[server] object ApiEndpoints {
       },
       authStatusEndpoint.handleSuccess(_ =>
         AuthStatusResponse(
-          is_authenticated = false,
+          isAuthenticated = false,
           user = None,
-          google_client_id = sys.env.getOrElse("GOOGLE_CLIENT_ID", "")
+          googleClientId = sys.env.getOrElse("GOOGLE_CLIENT_ID", "")
         )
       ),
       authLogoutEndpoint.handleSuccess(_ => OkResponse(ok = true)),

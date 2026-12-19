@@ -13,7 +13,7 @@ of steps with a clear finish line for each step.
 
 ## Current position
 
-Last updated: 2026-12-17.
+Last updated: 2026-12-19.
 
 - **Step 1:** Done on 2026-12-15.
 - **Step 2:** Done on 2026-12-15. Commit `6c8dd38`. Local checks pass and the
@@ -26,8 +26,9 @@ Last updated: 2026-12-17.
 - **Step 4:** Done on 2026-12-17. The pure rules and domain codecs are in
   `shared`. The translated MUnit suites pass on both the JVM and Scala.js
   (`sbt sharedJVM/test sharedJS/test`: 105 tests).
-- **After Step 4:** switch JSON from uPickle to Circe (ADR-0016, issue #9).
-  That change replaces the shared uPickle codecs.
+- **After Step 4:** Done on 2026-12-19. Circe 0.14.17 replaces uPickle in
+  every module, the shared codecs use Circe, and the OpenAPI JSON is rendered
+  with `openapi-circe` (ADR-0016, issue #9).
 - **Next:** Step 5, Database baseline and storage.
 
 ## Rules that hold for every step
@@ -245,7 +246,8 @@ Flask unchanged.
 **Status:** Done on 2026-12-17. `shared` holds ISBN and publication year rules,
 title split and provider title repair, Author parsing and folding, category and
 subject rules, publisher slugs, Reading rules, the Reading Status fold, sorting,
-the search scorer, and uPickle codecs for the domain types. MUnit suites in
+the search scorer, and JSON codecs for the domain types (now Circe under
+ADR-0016). MUnit suites in
 `shared/src/test/scala/unfold/shared` translate the matching pure pytest cases
 and pass on both the JVM and Scala.js (`sbt sharedJVM/test sharedJS/test`: 105
 tests). Storage-seam tests in `test_readings.py`, route tests, provider parser

@@ -33,8 +33,10 @@ Use Circe in every module and remove uPickle from the build.
 - **Derivation:** semiautomatic derivation in `shared` (Scala 3 `derives` or
   `io.circe.derivation`). Do not use `io.circe.generic.auto`. Scala fields use
   camelCase; one shared `Configuration` maps member names to snake_case on
-  the wire. `@JsonKey` is used only where the frozen API contract needs a
-  name the transform does not produce. `Option` keeps Circe's default
+  the wire. Circe 0.14.17 for Scala 3 has no `@JsonKey` annotation. A field
+  whose wire name differs from the snake_case form gets a local
+  `Configuration` from `JsonCodecs.configWithRenames`; the frozen API
+  contract currently needs no exceptions. `Option` keeps Circe's default
   encoding, `None` as `null`, which matches Flask.
 - **Library policy:** keep the Toolkit-first order for future picks. Circe is
   a recorded exception to that order for JSON. ZIO and Cats Effect stay

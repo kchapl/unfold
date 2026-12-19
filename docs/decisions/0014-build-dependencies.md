@@ -41,9 +41,9 @@ Scala is 3.9.0. Tapir 1.14.3 and sttp 4.1.6 publish artifacts built with Scala
 | Scala.js DOM | 2.8.1 | 3: Few deps | `web` | DOM types |
 
 Chimp 0.6.0 itself depends on Tapir 1.13.31 and Circe 0.14.16. This build pins
-Tapir 1.14.3 and Circe 0.14.17. The build change lands after Step 4; until
-then the build still pins uPickle and keeps Circe in `mcp` only. The JSON and
-OpenAPI dependency changes are in [ADR-0016](0016-circe-for-json.md).
+Tapir 1.14.3 and Circe 0.14.17. The JSON and OpenAPI dependency changes in
+[ADR-0016](0016-circe-for-json.md) landed on 2026-12-19: Circe is in every
+module and uPickle is gone.
 
 sbt-scalafmt 2.6.2 is the sbt plugin for Scalafmt, and Scalafmt core
 3.11.5 is pinned in `.scalafmt.conf`. CI runs the format check as a blocking
