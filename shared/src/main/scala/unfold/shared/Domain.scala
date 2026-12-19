@@ -3,11 +3,10 @@ package unfold.shared
 import upickle.default.{ReadWriter, macroRW}
 import upickle.implicits.{key, serializeDefaults}
 
-@serializeDefaults(true)
 case class Subject(
-    category: Option[String] = None,
-    main: Option[String] = None,
-    sub: Option[String] = None,
+    @serializeDefaults(true) category: Option[String] = None,
+    @serializeDefaults(true) main: Option[String] = None,
+    @serializeDefaults(true) sub: Option[String] = None,
     label: Option[String] = None
 )
 
@@ -53,38 +52,37 @@ object Reading {
   given ReadWriter[Reading] = macroRW
 }
 
-@serializeDefaults(true)
 case class Book(
-    id: Int = 0,
-    isbn13: String = "",
-    title: String = "",
-    subtitle: Option[String] = None,
-    author: String = "",
-    authors: List[String] = Nil,
-    @key("publication_year") publicationYear: Option[Int] = None,
-    @key("thumbnail_url") thumbnailUrl: Option[String] = None,
-    @key("cover_url") coverUrl: Option[String] = None,
-    publisher: Option[String] = None,
-    description: Option[String] = None,
-    series: Option[String] = None,
-    @key("bisac_category") bisacCategory: Option[String] = None,
-    @key("bisac_main_category") bisacMainCategory: Option[String] = None,
-    @key("bisac_sub_category") bisacSubCategory: Option[String] = None,
-    subjects: List[Subject] = Nil,
-    language: Option[String] = None,
-    @key("page_count") pageCount: Option[Int] = None,
-    @key("physical_format") physicalFormat: Option[String] = None,
-    edition: Option[String] = None,
-    @key("created_at") createdAt: Option[String] = None,
-    @key("latest_status") latestStatus: Option[String] = None,
-    @key("current_reading") currentReading: Option[CurrentReading] = None,
-    @key("reading_count") readingCount: Int = 0,
-    readings: List[Reading] = Nil,
-    @key("is_planned") isPlanned: Boolean = false,
-    @key("is_owned") isOwned: Boolean = false,
-    @key("in_reading_list") inReadingList: Boolean = false,
+    @serializeDefaults(true) id: Int = 0,
+    @serializeDefaults(true) isbn13: String = "",
+    @serializeDefaults(true) title: String = "",
+    @serializeDefaults(true) subtitle: Option[String] = None,
+    @serializeDefaults(true) author: String = "",
+    @serializeDefaults(true) authors: List[String] = Nil,
+    @serializeDefaults(true) @key("publication_year") publicationYear: Option[Int] = None,
+    @serializeDefaults(true) @key("thumbnail_url") thumbnailUrl: Option[String] = None,
+    @serializeDefaults(true) @key("cover_url") coverUrl: Option[String] = None,
+    @serializeDefaults(true) publisher: Option[String] = None,
+    @serializeDefaults(true) description: Option[String] = None,
+    @serializeDefaults(true) series: Option[String] = None,
+    @serializeDefaults(true) @key("bisac_category") bisacCategory: Option[String] = None,
+    @serializeDefaults(true) @key("bisac_main_category") bisacMainCategory: Option[String] = None,
+    @serializeDefaults(true) @key("bisac_sub_category") bisacSubCategory: Option[String] = None,
+    @serializeDefaults(true) subjects: List[Subject] = Nil,
+    @serializeDefaults(true) language: Option[String] = None,
+    @serializeDefaults(true) @key("page_count") pageCount: Option[Int] = None,
+    @serializeDefaults(true) @key("physical_format") physicalFormat: Option[String] = None,
+    @serializeDefaults(true) edition: Option[String] = None,
+    @serializeDefaults(true) @key("created_at") createdAt: Option[String] = None,
+    @serializeDefaults(true) @key("latest_status") latestStatus: Option[String] = None,
+    @serializeDefaults(true) @key("current_reading") currentReading: Option[CurrentReading] = None,
+    @serializeDefaults(true) @key("reading_count") readingCount: Int = 0,
+    @serializeDefaults(true) readings: List[Reading] = Nil,
+    @serializeDefaults(true) @key("is_planned") isPlanned: Boolean = false,
+    @serializeDefaults(true) @key("is_owned") isOwned: Boolean = false,
+    @serializeDefaults(true) @key("in_reading_list") inReadingList: Boolean = false,
     @key("bisac_category_label") bisacCategoryLabel: Option[String] = None,
-    @key("physical_format_label") physicalFormatLabel: Option[String] = None,
+    @serializeDefaults(true) @key("physical_format_label") physicalFormatLabel: Option[String] = None,
     @key("publisher_slug") publisherSlug: Option[String] = None
 )
 

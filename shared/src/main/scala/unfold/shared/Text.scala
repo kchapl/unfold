@@ -1,7 +1,38 @@
 package unfold.shared
 
 private[shared] object Text {
-  def lower(value: String): String = value.toLowerCase()
+  def lower(value: String): String = {
+    val out   = new StringBuilder(value.length)
+    var index = 0
+    while index < value.length do {
+      val ch = value.charAt(index)
+      if ch == '\u0130' then {
+        out.append("i\u0307")
+      } else if ch == '\u03a3' then {
+        val before = hasCased(value, index - 1, -1)
+        val after  = hasCased(value, index + 1, 1)
+        if before && !after then out.append('\u03c2') else out.append('\u03c3')
+      } else {
+        out.append(Character.toLowerCase(ch))
+      }
+      index += 1
+    }
+    out.toString
+  }
+
+  private def isCased(ch: Char): Boolean = ch.isLetter
+
+  private def isCaseIgnorable(ch: Char): Boolean = {
+    val kind = Character.getType(ch)
+    ch == '\'' || ch == '\u2019' || kind == Character.NON_SPACING_MARK || kind == Character.ENCLOSING_MARK ||
+    kind == Character.FORMAT || kind == Character.MODIFIER_LETTER || kind == Character.MODIFIER_SYMBOL
+  }
+
+  private def hasCased(value: String, from: Int, step: Int): Boolean = {
+    var index = from
+    while index >= 0 && index < value.length && isCaseIgnorable(value.charAt(index)) do index += step
+    index >= 0 && index < value.length && isCased(value.charAt(index))
+  }
 
   def upper(value: String): String = value.map(ch => Character.toUpperCase(ch))
 
