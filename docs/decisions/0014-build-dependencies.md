@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-15
+- Revised: 2026-12-17 by [ADR-0016](0016-circe-for-json.md) (uPickle replaced by Circe; build change lands after Step 4)
 
 ## Context
 
@@ -23,14 +24,14 @@ Scala is 3.9.0. Tapir 1.14.3 and sttp 4.1.6 publish artifacts built with Scala
 | sbt-assembly | 2.5.0 | Build | `server` | Executable server jar |
 | sbt-scalafmt | 2.6.2 | Build | Build | Formatting check in CI and local formatting |
 | Scalafmt | 3.11.5 | Build | Scala and sbt files | Scala 3 formatter, pinned in `.scalafmt.conf` |
-| uPickle | 4.4.3 | 1: Toolkit | `shared`, `server`, `web` | JSON |
 | sttp client4 | 4.1.6 | 1: Toolkit | `server`, `web` | HTTP client |
 | OS-Lib | 0.11.10 | 1: Toolkit | `server` | File and process scripts |
 | MUnit | 1.3.6 | 1: Toolkit | All | Tests |
 | Tapir | 1.14.3 | 2: Ox stack | `server`, `mcp` | HTTP endpoints and OpenAPI |
 | Ox | 1.1.3 | 2: Ox stack | `server`, `mcp` | Structured concurrency |
 | Chimp | 0.6.0 | 2: Ox stack | `mcp` | MCP protocol |
-| Circe | 0.14.17 | Exception | `mcp` only | Chimp requires Circe |
+| Circe | 0.14.17 | Exception | `shared`, `server`, `web`, `mcp` | JSON in every module; Chimp also requires Circe (ADR-0016) |
+| openapi-circe (sttp-apispec) | 0.12.1 | 3: Few deps | `server` | OpenAPI JSON output (ADR-0016) |
 | ScalikeJDBC | 4.3.5 | 3: Few deps | `server` | Direct-style JDBC |
 | HikariCP | 7.1.0 | 3: Few deps | `server` | Connection pool |
 | PostgreSQL driver | 42.7.15 | 3: Few deps | `server` | Database driver |
@@ -39,9 +40,10 @@ Scala is 3.9.0. Tapir 1.14.3 and sttp 4.1.6 publish artifacts built with Scala
 | Waypoint | 9.0.0 | 3: Few deps | `web` | Browser routing |
 | Scala.js DOM | 2.8.1 | 3: Few deps | `web` | DOM types |
 
-The `mcp` module declares `tapir-json-circe` and the three Circe artifacts it
-uses. Chimp 0.6.0 itself depends on Tapir 1.13.31 and Circe 0.14.16. This build
-pins Tapir 1.14.3 and Circe 0.14.17.
+Chimp 0.6.0 itself depends on Tapir 1.13.31 and Circe 0.14.16. This build pins
+Tapir 1.14.3 and Circe 0.14.17. The build change lands after Step 4; until
+then the build still pins uPickle and keeps Circe in `mcp` only. The JSON and
+OpenAPI dependency changes are in [ADR-0016](0016-circe-for-json.md).
 
 sbt-scalafmt 2.6.2 is the sbt plugin for Scalafmt, and Scalafmt core
 3.11.5 is pinned in `.scalafmt.conf`. CI runs the format check as a blocking
@@ -54,6 +56,7 @@ file.
 - Scala and sbt files must pass `sbt scalafmtCheckAll scalafmtSbtCheck`.
 - Scala code uses braces, not significant indentation, because shared
   `scalacOptions` includes `-no-indent`.
-- Circe and Cats (`cats-core`, `cats-kernel`) appear only in `mcp`, through
-  Circe.
-- The `dependencyAudit` sbt task checks the resolved tree. CI runs it.
+- JSON follows ADR-0016: Circe everywhere, no uPickle, and Cats limited to
+  `cats-core` and `cats-kernel`.
+- The `dependencyAudit` sbt task checks the resolved tree for this policy. CI
+  runs it.

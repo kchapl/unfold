@@ -25,17 +25,20 @@ Last updated: 2026-12-17.
   [contract/README.md](../contract/README.md) for current counts and commands.
 - **Step 4:** Done on 2026-12-17. The pure rules and domain codecs are in
   `shared`. The translated MUnit suites pass on both the JVM and Scala.js
-  (`sbt sharedJVM/test sharedJS/test`: 106 tests).
+  (`sbt sharedJVM/test sharedJS/test`: 105 tests).
+- **After Step 4:** switch JSON from uPickle to Circe (ADR-0016, issue #9).
+  That change replaces the shared uPickle codecs.
 - **Next:** Step 5, Database baseline and storage.
 
 ## Rules that hold for every step
 
 - **Choose libraries in this order.** Use a Scala Toolkit library first:
-  uPickle, sttp, OS-Lib, MUnit, or Cask. Then use the Ox direct-style stack:
-  Ox, Tapir, sttp, and Chimp. For gaps, use a well-used library with few
-  dependencies. Record each new dependency and its reason. Do not add ZIO or
-  Cats Effect. Keep Cats to `cats-core`, which comes only with Circe in the
-  `mcp` module.
+  sttp, OS-Lib, MUnit, or Cask. Then use the Ox direct-style stack: Ox, Tapir,
+  sttp, and Chimp. For gaps, use a well-used library with few dependencies.
+  Record each new dependency and its reason. Do not add ZIO or Cats Effect.
+  For JSON, Circe is the one library in every module and the recorded
+  exception to this order; only its `cats-core` and `cats-kernel`
+  dependencies may come with it ([ADR-0016](decisions/0016-circe-for-json.md)).
 - **Use direct-style Scala.** Prefer plain synchronous code, Ox for
   concurrency, and Tapir on Netty Sync.
 - **Keep the domain language.** Use the canonical names: Book, Author, Reading,
@@ -82,11 +85,9 @@ Chosen stack, to be pinned in `build.sbt` at Step 2:
   Scala 3.3.8; Scala 3.9 reads its TASTy, so one version serves the whole
   build, including `shared`. See
   [ADR-0014](decisions/0014-build-dependencies.md).
-- JSON: uPickle on the server, in `shared`, and in `web`. Tapir uses
-  `tapir-json-upickle`. Chimp needs Circe for MCP tool inputs and protocol
-  messages, so `mcp` uses Circe. This is the only second JSON library and the
-  only source of `cats-core`; no other module uses Circe or Cats. Do not add
-  `cats-effect`.
+- JSON: Circe 0.14.17 in every module, with the codecs in `shared`. Tapir
+  uses `tapir-json-circe`; Chimp also uses Circe. uPickle is removed
+  (ADR-0016).
 - Server: Tapir on Netty Sync in direct style (`tapir-netty-server-sync`),
   with Ox for structured concurrency, timeouts, and retries. Cask is the
   Toolkit web server, but the plan uses Tapir because it produces the OpenAPI
@@ -134,7 +135,9 @@ have a runnable reference app to compare against.
 - Record the library policy in `docs/decisions/`: Toolkit libraries first,
   then the Ox/sttp stack, then well-used libraries with few dependencies. Use
   direct style. No ZIO or Cats Effect. Keep Cats to `cats-core`, which comes
-  only with Circe in `mcp`.
+  only with Circe in `mcp`. That Cats rule was the rule at Step 1; ADR-0016
+  now allows `cats-core` and `cats-kernel` in any module as Circe's
+  dependencies.
 - Run the reference Flask app locally, seeded through its `TEST_MODE` harness
   or a copy of a development database.
 - Copy the reference docs into this repo: `CONTEXT.md` as `glossary.md`,
@@ -161,8 +164,10 @@ URL.
   Ox, Chimp 0.6.x, ScalikeJDBC, HikariCP, Flyway, Laminar, Waypoint, and every
   other library version. Check at this point that all chosen libraries support
   Scala 3.9, that no ZIO or Cats Effect artifact is in the dependency tree,
-  and that `cats-core` comes only with Circe in `mcp`. Confirm that each new
-  dependency follows the library policy, or record why it does not.
+  and that `cats-core` comes only with Circe in `mcp`. That last check was
+  the rule at Step 2; ADR-0016 now allows `cats-core` and `cats-kernel` in
+  any module as Circe's dependencies. Confirm that each new dependency follows
+  the library policy, or record why it does not.
 - Add `shared`, `server`, and `web` source folders with one placeholder test
   each. Add `db/`, `contract/`, and `e2e/` folders.
 - Add build entry points for local use and for CI: compile, test, bundle
@@ -226,7 +231,8 @@ first. They have dense tests and no I/O.
 - The typo-tolerant search scorer (`services/search.py`): a query word may
   match literally, as a prefix, or as a correction with an edit budget; every
   word must match somewhere before a Book scores.
-- Shared uPickle codecs for the domain types.
+- JSON codecs are not part of this step: the switch to Circe after Step 4
+  adds the shared Circe codecs (ADR-0016).
 
 Translate the matching pytest cases to MUnit. Keep one implementation of the
 author fold and use it everywhere; do not let the database and the application
@@ -241,7 +247,7 @@ title split and provider title repair, Author parsing and folding, category and
 subject rules, publisher slugs, Reading rules, the Reading Status fold, sorting,
 the search scorer, and uPickle codecs for the domain types. MUnit suites in
 `shared/src/test/scala/unfold/shared` translate the matching pure pytest cases
-and pass on both the JVM and Scala.js (`sbt sharedJVM/test sharedJS/test`: 106
+and pass on both the JVM and Scala.js (`sbt sharedJVM/test sharedJS/test`: 105
 tests). Storage-seam tests in `test_readings.py`, route tests, provider parser
 tests, and the stats agreement test need later modules and stay with Steps 5,
 7, 8, and 9. The e2e suite and Flask app were not changed.
@@ -375,6 +381,8 @@ Playwright specs for these API groups pass against the new server.
   and ISBN scanning where those screens need them.
 - Keep the browser outside the app untouched for now: Playwright runs the same
   specs against the new client.
+- Measure the gzipped Scala.js bundle size and record it in this plan. It
+  includes `cats-core` from Circe (ADR-0016). There is no hard budget.
 
 **Done when:** the Playwright feature journeys pass against the Scala.js
 client, and screenshot baselines match, or each difference is named and
@@ -387,8 +395,8 @@ accepted in writing.
 **Work:** Port the remaining screens: Reading List, History, Dashboard, Author,
 Publisher, Series, Import and Export, cover jobs, Recommendations, and the
 static pages (About, Privacy, Terms, Unauthorised). Reuse the same CSS and the
-existing baselines. Measure the Scala.js bundle size early on a slow connection
-(the current SPA is about 240 KB gzipped).
+existing baselines. Keep the recorded bundle size in this plan up to date (the
+reference SPA is about 240 KB gzipped).
 
 **Done when:** the full Playwright suite passes against the new server and
 client, and every screenshot baseline passes or has an accepted difference.
@@ -425,8 +433,8 @@ message is handled. TLS stays at the reverse proxy.
   the rules: a Book is in the Reading Log only when it has a Reading with a
   status, ratings are 1-5 with 0 for unrated, and a year is the year a Reading
   ended (or started, when still open). Use `shared` for the pure logic and its
-  uPickle codecs. Add Circe codecs inside `mcp` only for Chimp tool input and
-  output, because Chimp uses Circe.
+  Circe codecs. `mcp` uses the same Circe codecs for Chimp tool input and
+  output; do not add a second set (ADR-0016).
 - Build the OAuth endpoints in the same `mcp` service with Tapir on Netty
   Sync. They must serve:
   - `/.well-known/oauth-protected-resource` and
@@ -521,10 +529,10 @@ with no rollback, and the Python and React code is removed.
 | API drift | The client and the e2e suite need exact shapes | OpenAPI diff, then response parity on every build |
 | CSS drift | A UI rewrite can drift from the design language | Reuse the stylesheets; review with screenshots |
 | Provider behaviour | Five providers, each with its own failure modes | Port whole, with its tests and fixtures |
-| Scala.js bundle size | The current SPA is about 240 KB gzipped | Measure early on a slow connection |
+| Scala.js bundle size | The current SPA is about 240 KB gzipped; Circe adds `cats-core` | Measure at Step 10 and record the size in this plan; no hard budget |
 | Two languages at once | A stalled port leaves two half-apps | Port screen by screen behind one URL |
 | MCP auth parity | Chimp covers MCP tools and Streamable HTTP, but not OAuth discovery, client registration, or tokens | Serve the OAuth endpoints in the same `mcp` service; use Chimp endpoint security; test the Gemini flow; keep Python as fallback until it passes |
-| Dependency drift | It is easy to add a library that brings an effect system or a second JSON stack | Review the dependency tree at Step 2 and on every dependency change; keep Circe inside `mcp` |
+| Dependency drift | It is easy to add a library that brings an effect system or a second JSON stack | Review the dependency tree on every dependency change against the library policy and ADR-0016 |
 | Scope | About 17,000 lines of app code and 16,000 lines of tests | Finish one step before starting the next |
 
 ## Step 1 decisions
