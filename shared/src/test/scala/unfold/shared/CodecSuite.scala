@@ -4,7 +4,7 @@ import io.circe.Json
 import io.circe.syntax.*
 import munit.FunSuite
 
-class CodecSuite extends FunSuite {
+class CodecSuite extends FunSuite:
   test("domain codecs use the API field names and round-trip") {
     val book = Book(
       id = 2,
@@ -94,4 +94,3 @@ class CodecSuite extends FunSuite {
       Right(Book(id = 1, isbn13 = "9780060512750"))
     )
   }
-}

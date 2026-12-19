@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class SearchSuite extends FunSuite {
+class SearchSuite extends FunSuite:
   private def titles(hits: List[SearchHit]): List[String] = hits.map(_.book.title)
 
   test("search books by title") {
@@ -181,4 +181,3 @@ class SearchSuite extends FunSuite {
     val book = Book(id = 1, title = "Project Hail Mary", author = "Andy Weir", authors = List("Andy Weir"))
     assertEquals(titles(Search.searchBooks(List(book), Nil, "hail weir")), List("Project Hail Mary"))
   }
-}

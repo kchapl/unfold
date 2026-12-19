@@ -15,51 +15,45 @@ import unfold.shared.JsonCodecs
 import java.security.SecureRandom
 import java.util.HexFormat
 
-private[server] object ApiEndpoints {
+private[server] object ApiEndpoints:
   private case class AppInfoResponse(version: String)
-  private object AppInfoResponse {
+  private object AppInfoResponse:
     given JsonCodec.AsObject[AppInfoResponse] = ConfiguredCodec.derived[AppInfoResponse](using JsonCodecs.config)
     given Schema[AppInfoResponse]             = snakeSchema(Schema.derived[AppInfoResponse])
-  }
 
   private case class CsrfTokenResponse(csrfToken: String)
-  private object CsrfTokenResponse {
+  private object CsrfTokenResponse:
     given JsonCodec.AsObject[CsrfTokenResponse] = ConfiguredCodec.derived[CsrfTokenResponse](using JsonCodecs.config)
     given Schema[CsrfTokenResponse]             = snakeSchema(Schema.derived[CsrfTokenResponse])
-  }
 
   private case class AuthUserResponse(id: String, email: String, name: String)
-  private object AuthUserResponse {
+  private object AuthUserResponse:
     given JsonCodec.AsObject[AuthUserResponse] = ConfiguredCodec.derived[AuthUserResponse](using JsonCodecs.config)
     given Schema[AuthUserResponse]             = snakeSchema(Schema.derived[AuthUserResponse])
-  }
 
   private case class AuthStatusResponse(
       isAuthenticated: Boolean,
       user: Option[AuthUserResponse],
       googleClientId: String
   )
-  private object AuthStatusResponse {
+  private object AuthStatusResponse:
     given JsonCodec.AsObject[AuthStatusResponse] = ConfiguredCodec.derived[AuthStatusResponse](using JsonCodecs.config)
     // Circe writes the user key (null when absent), matching Flask.
     given Schema[AuthStatusResponse] = snakeSchema(Schema.derived[AuthStatusResponse]).requireFields("user")
-  }
 
   private case class SyncDiagnosticsResponse(status: String, storage: String)
-  private object SyncDiagnosticsResponse {
+  private object SyncDiagnosticsResponse:
     given JsonCodec.AsObject[SyncDiagnosticsResponse] =
       ConfiguredCodec.derived[SyncDiagnosticsResponse](using JsonCodecs.config)
     given Schema[SyncDiagnosticsResponse] = snakeSchema(Schema.derived[SyncDiagnosticsResponse])
-  }
 
   private case class OkResponse(ok: Boolean)
-  private object OkResponse {
+  private object OkResponse:
     given JsonCodec.AsObject[OkResponse] = ConfiguredCodec.derived[OkResponse](using JsonCodecs.config)
     given Schema[OkResponse]             = snakeSchema(Schema.derived[OkResponse])
-  }
 
   private def snakeSchema[A](schema: Schema[A]): Schema[A] =
-    schema.schemaType match {
+    schema.schemaType match
       case product: SchemaType.SProduct[A] =>
         val fields = product.fields.map(field =>
           SchemaType.SProductField(
@@ -70,36 +64,33 @@ private[server] object ApiEndpoints {
         )
         schema.copy(schemaType = SchemaType.SProduct(fields))
       case _ => schema
-    }
 
-  extension [A](schema: Schema[A]) {
+  extension [A](schema: Schema[A])
     private def requireFields(names: String*): Schema[A] =
-      schema.schemaType match {
+      schema.schemaType match
         case product: SchemaType.SProduct[A] =>
           val wanted = names.toSet
           val fields = product.fields.map(field =>
-            if wanted.contains(field.name.name) then SchemaType.SProductField(
-              field.name,
-              field.schema.copy(isOptional = false),
-              field.get
-            )
+            if wanted.contains(field.name.name) then
+              SchemaType.SProductField(
+                field.name,
+                field.schema.copy(isOptional = false),
+                field.get
+              )
             else field
           )
           schema.copy(schemaType = SchemaType.SProduct(fields))
         case _ => schema
-      }
-  }
 
   private val tokenRandom = new SecureRandom()
 
   private val setCookieHeaderCodec: Codec[List[String], String, CodecFormat.TextPlain] =
     Codec.listHead(Codec.string)
 
-  private[server] def generateCsrfToken(): String = {
+  private[server] def generateCsrfToken(): String =
     val bytes = new Array[Byte](32)
     tokenRandom.nextBytes(bytes)
     HexFormat.of().formatHex(bytes)
-  }
 
   private val appInfoEndpoint =
     endpoint.get
@@ -188,4 +179,3 @@ private[server] object ApiEndpoints {
     OpenAPIDocsInterpreter(
       OpenAPIDocsOptions.default.copy(markOptionsAsNullable = true)
     ).toOpenAPI(serverEndpoints.map(_.endpoint), "unfold API", "0.1.0")
-}

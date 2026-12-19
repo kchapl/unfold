@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class ReadingsSuite extends FunSuite {
+class ReadingsSuite extends FunSuite:
   private def row(
       readingId: Int,
       start: String,
@@ -169,4 +169,3 @@ class ReadingsSuite extends FunSuite {
     assert(problem.exists(_.contains("In Progress")))
     assert(ReadingRules.requireEndDate("In Progress", Some("2026-01-01")).isLeft)
   }
-}

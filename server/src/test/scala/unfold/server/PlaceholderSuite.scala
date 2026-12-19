@@ -4,7 +4,7 @@ import munit.FunSuite
 import ox.*
 import unfold.shared.AppInfo
 
-class PlaceholderSuite extends FunSuite {
+class PlaceholderSuite extends FunSuite:
   test("shared module is visible on the JVM")(
     assertEquals(AppInfo.name, "unfold")
   )
@@ -15,4 +15,3 @@ class PlaceholderSuite extends FunSuite {
       assertEquals(answer.join(), 42)
     }
   )
-}

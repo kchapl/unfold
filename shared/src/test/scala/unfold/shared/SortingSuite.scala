@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class SortingSuite extends FunSuite {
+class SortingSuite extends FunSuite:
   test("a title sort orders by subtitle when the main titles match") {
     val books = List(
       Book(title = "The Expanse", subtitle = Some("Leviathan Wakes")),
@@ -24,4 +24,3 @@ class SortingSuite extends FunSuite {
     val ordered = Sorting.sortByAuthor(books, authorParts = parts)
     assertEquals(ordered.map(_.title), List("King", "Beethoven"))
   }
-}

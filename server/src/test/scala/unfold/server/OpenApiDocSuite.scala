@@ -5,12 +5,11 @@ import io.circe.parser.parse
 import munit.FunSuite
 import sttp.apispec.openapi.ResponsesCodeKey
 
-class OpenApiDocSuite extends FunSuite {
+class OpenApiDocSuite extends FunSuite:
   private def renderedDocument: Json =
-    parse(GenerateOpenApi.render(ApiEndpoints.document)) match {
+    parse(GenerateOpenApi.render(ApiEndpoints.document)) match
       case Right(json) => json
       case Left(error) => fail(s"OpenAPI document is not valid JSON: ${error.message}")
-    }
 
   private def jsonObject(value: Json): Map[String, Json] =
     value.asObject.map(_.toMap).getOrElse(fail(s"Expected a JSON object, got: $value"))
@@ -105,12 +104,12 @@ class OpenApiDocSuite extends FunSuite {
 
     val staticPaths = Set("/", "/assets/main.js")
     val apiPaths    = ApiEndpoints.serverEndpoints.map(_.endpoint.showPathTemplate()).toSet
-    for disabled <- List("production", "Production", "prod", "", " test ") do assertEquals(
-      paths(disabled),
-      staticPaths,
-      s"stubs should be disabled for APP_ENV=$disabled"
-    )
+    for disabled <- List("production", "Production", "prod", "", " test ") do
+      assertEquals(
+        paths(disabled),
+        staticPaths,
+        s"stubs should be disabled for APP_ENV=$disabled"
+      )
     assertEquals(paths("development"), staticPaths ++ apiPaths)
     assertEquals(paths(" Development "), staticPaths ++ apiPaths)
   }
-}

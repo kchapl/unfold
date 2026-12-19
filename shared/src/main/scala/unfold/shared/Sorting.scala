@@ -1,6 +1,6 @@
 package unfold.shared
 
-object Sorting {
+object Sorting:
   val sortOptions: List[(String, String)] = List(
     "reading_date" -> "Most recently read",
     "date_added"   -> "Date added",
@@ -11,15 +11,13 @@ object Sorting {
   )
 
   def normaliseTitleForSort(title: String): String =
-    if title.isEmpty then {
-      ""
-    } else {
+    if title.isEmpty then ""
+    else
       val lowered = Text.trimWhitespace(Text.lower(title))
       if lowered.startsWith("the ") then lowered.substring(4)
       else if lowered.startsWith("a ") then lowered.substring(2)
       else if lowered.startsWith("an ") then lowered.substring(3)
       else lowered
-    }
 
   private val descendingByDefault: Set[String] = Set("reading_date", "date_added", "year")
 
@@ -29,11 +27,8 @@ object Sorting {
     items.zipWithIndex
       .sortWith { case ((left, leftIndex), (right, rightIndex)) =>
         val comparison = ordering.compare(key(left), key(right))
-        if comparison != 0 then {
-          if reverse then comparison > 0 else comparison < 0
-        } else {
-          leftIndex < rightIndex
-        }
+        if comparison != 0 then if reverse then comparison > 0 else comparison < 0
+        else leftIndex < rightIndex
       }
       .map(_._1)
 
@@ -44,7 +39,7 @@ object Sorting {
   ): List[Book] =
     stableSort(
       books,
-      (book: Book) => {
+      (book: Book) =>
         val author =
           if book.authors.nonEmpty then book.authors.head
           else book.author
@@ -53,19 +48,19 @@ object Sorting {
         val familyName    = parts.flatMap(_.familyName)
         val (last, first) = Authors.sortKey(author, givenNames, familyName)
         (last, first, normaliseTitleForSort(book.title))
-      },
+      ,
       reverse
     )
 
   def sortByTitle(books: List[Book], reverse: Boolean = false): List[Book] =
     stableSort(
       books,
-      (book: Book) => {
+      (book: Book) =>
         val title         = normaliseTitleForSort(book.title)
         val subtitle      = normaliseTitleForSort(book.subtitle.getOrElse(""))
         val (last, first) = Authors.sortKey(book.author)
         (title, subtitle, last, first)
-      },
+      ,
       reverse
     )
 
@@ -90,17 +85,16 @@ object Sorting {
       books: List[Book],
       readings: List[Reading],
       reverse: Boolean = true
-  ): List[Book] = {
+  ): List[Book] =
     val recordsByBook = ReadingStatusRules.latestReadingByBook(readings)
     stableSort(
       books,
-      (book: Book) => {
+      (book: Book) =>
         val start = recordsByBook.get(book.id).flatMap(reading => Text.nonEmpty(reading.startDate))
         start.getOrElse(book.createdAt.getOrElse(""))
-      },
+      ,
       reverse
     )
-  }
 
   def sortBooks(
       books: List[Book],
@@ -108,11 +102,11 @@ object Sorting {
       readings: List[Reading] = Nil,
       reverse: Option[Boolean] = None,
       authorParts: Map[Int, List[AuthorParts]] = Map.empty
-  ): List[Book] = {
+  ): List[Book] =
     val resolvedSort =
       if sortOptions.exists { case (key, _) => key == sortBy } then sortBy else "reading_date"
     val resolvedReverse = reverse.getOrElse(descendingByDefault.contains(resolvedSort))
-    resolvedSort match {
+    resolvedSort match
       case "author"       => sortByAuthor(books, resolvedReverse, authorParts)
       case "reading_date" => sortByReadingDate(books, readings, resolvedReverse)
       case "title"        => sortByTitle(books, resolvedReverse)
@@ -120,6 +114,3 @@ object Sorting {
       case "category"     => sortByCategory(books, resolvedReverse)
       case "date_added"   => sortByDateAdded(books, resolvedReverse)
       case _              => sortByReadingDate(books, readings, resolvedReverse)
-    }
-  }
-}

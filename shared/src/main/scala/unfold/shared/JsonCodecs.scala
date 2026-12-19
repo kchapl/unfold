@@ -3,7 +3,7 @@ package unfold.shared
 import io.circe.{Codec, Encoder}
 import io.circe.derivation.{Configuration, renaming}
 
-object JsonCodecs {
+object JsonCodecs:
   val config: Configuration =
     Configuration.default.withSnakeCaseMemberNames.withDefaults
 
@@ -18,4 +18,3 @@ object JsonCodecs {
         }
       )
     )
-}

@@ -1,7 +1,7 @@
 package unfold.shared
 
-private[shared] object HtmlEntities {
-  private object Part0 {
+private[shared] object HtmlEntities:
+  private object Part0:
     val values: Map[String, String] = Map(
       "AElig"                           -> "\u00c6",
       "AMP"                             -> "&",
@@ -429,9 +429,8 @@ private[shared] object HtmlEntities {
       "Rfr"                             -> "\u211c",
       "Rho"                             -> "\u03a1"
     )
-  }
 
-  private object Part1 {
+  private object Part1:
     val values: Map[String, String] = Map(
       "RightAngleBracket"   -> "\u27e9",
       "RightArrow"          -> "\u2192",
@@ -859,9 +858,8 @@ private[shared] object HtmlEntities {
       "cupcap"              -> "\u2a46",
       "cupcup"              -> "\u2a4a"
     )
-  }
 
-  private object Part2 {
+  private object Part2:
     val values: Map[String, String] = Map(
       "cupdot"              -> "\u228d",
       "cupor"               -> "\u2a45",
@@ -1289,9 +1287,8 @@ private[shared] object HtmlEntities {
       "lltri"               -> "\u25fa",
       "lmidot"              -> "\u0140"
     )
-  }
 
-  private object Part3 {
+  private object Part3:
     val values: Map[String, String] = Map(
       "lmoust"             -> "\u23b0",
       "lmoustache"         -> "\u23b0",
@@ -1719,9 +1716,8 @@ private[shared] object HtmlEntities {
       "rbrace"             -> "}",
       "rbrack"             -> "]"
     )
-  }
 
-  private object Part4 {
+  private object Part4:
     val values: Map[String, String] = Map(
       "rbrke"             -> "\u298c",
       "rbrksld"           -> "\u298e",
@@ -2149,8 +2145,6 @@ private[shared] object HtmlEntities {
       "zwj"               -> "\u200d",
       "zwnj"              -> "\u200c"
     )
-  }
 
   val named: Map[String, String] =
     Part0.values ++ Part1.values ++ Part2.values ++ Part3.values ++ Part4.values
-}
