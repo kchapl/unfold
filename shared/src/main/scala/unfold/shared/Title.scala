@@ -171,12 +171,6 @@ object Title {
       dropRepeatedSubtitle(main, second)
     }
 
-  def fullTitle(title: Option[String], subtitle: Option[String] = None): String = {
-    val main   = Text.trimWhitespace(title.getOrElse(""))
-    val second = Text.trimWhitespace(subtitle.getOrElse(""))
-    if main.nonEmpty && second.nonEmpty then s"$main: $second" else main
-  }
-
   private def htmlUnescape(text: String): String = {
     val out   = new StringBuilder
     var index = 0

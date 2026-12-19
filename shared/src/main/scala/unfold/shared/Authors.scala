@@ -84,41 +84,6 @@ object Authors {
     }
   }
 
-  def statedNameParts(
-      name: String,
-      givenNames: Option[String],
-      familyName: Option[String]
-  ): Either[String, (String, String)] =
-    if givenNames.isEmpty && familyName.isEmpty then {
-      Left("no name parts were stated")
-    } else if givenNames.isEmpty || familyName.isEmpty then {
-      Left("given names and family name must be written together")
-    } else {
-      val givenName = Text.trimWhitespace(givenNames.get)
-      val family    = Text.trimWhitespace(familyName.get)
-      if givenName.isEmpty || family.isEmpty || !partsMatch(name, givenName, family) then {
-        Left(s"the name parts do not read the Author's name '$name'")
-      } else {
-        Right((givenName, family))
-      }
-    }
-
-  def resolveNameParts(
-      name: String,
-      givenNames: Option[String] = None,
-      familyName: Option[String] = None
-  ): Either[String, (Option[String], Option[String])] =
-    (givenNames, familyName) match {
-      case (None, None) =>
-        Right(
-          nameParts(name).map { case (givenName, family) => (Some(givenName), Some(family)) }.getOrElse((None, None))
-        )
-      case _ =>
-        statedNameParts(name, givenNames, familyName).map { case (givenName, family) =>
-          (Some(givenName), Some(family))
-        }
-    }
-
   def foldAuthorNames(
       names: Iterable[String],
       authorParts: List[Option[AuthorParts]] = Nil

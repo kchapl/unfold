@@ -73,12 +73,6 @@ class TitleSuite extends FunSuite {
     )
   }
 
-  test("the full title recombines the parts for export and the log") {
-    assertEquals(Title.fullTitle(Some("Piranesi"), Some("A Novel")), "Piranesi: A Novel")
-    assertEquals(Title.fullTitle(Some("Piranesi"), None), "Piranesi")
-    assertEquals(Title.fullTitle(Some(""), Some("A Novel")), "")
-  }
-
   test("a provider title is tidied without changing what it names") {
     val cases = List(
       ("  The  last english king. ", "The Last English King"),
