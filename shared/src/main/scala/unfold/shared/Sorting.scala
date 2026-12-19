@@ -37,32 +37,24 @@ object Sorting:
       reverse: Boolean = false,
       authorParts: Map[Int, List[AuthorParts]] = Map.empty
   ): List[Book] =
-    stableSort(
-      books,
-      (book: Book) =>
-        val author =
-          if book.authors.nonEmpty then book.authors.head
-          else book.author
-        val parts         = authorParts.get(book.id).flatMap(_.headOption)
-        val givenNames    = parts.flatMap(_.givenNames)
-        val familyName    = parts.flatMap(_.familyName)
-        val (last, first) = Authors.sortKey(author, givenNames, familyName)
-        (last, first, normaliseTitleForSort(book.title))
-      ,
-      reverse
-    )
+    def key(book: Book) =
+      val author =
+        if book.authors.nonEmpty then book.authors.head
+        else book.author
+      val parts         = authorParts.get(book.id).flatMap(_.headOption)
+      val givenNames    = parts.flatMap(_.givenNames)
+      val familyName    = parts.flatMap(_.familyName)
+      val (last, first) = Authors.sortKey(author, givenNames, familyName)
+      (last, first, normaliseTitleForSort(book.title))
+    stableSort(books, key, reverse)
 
   def sortByTitle(books: List[Book], reverse: Boolean = false): List[Book] =
-    stableSort(
-      books,
-      (book: Book) =>
-        val title         = normaliseTitleForSort(book.title)
-        val subtitle      = normaliseTitleForSort(book.subtitle.getOrElse(""))
-        val (last, first) = Authors.sortKey(book.author)
-        (title, subtitle, last, first)
-      ,
-      reverse
-    )
+    def key(book: Book) =
+      val title         = normaliseTitleForSort(book.title)
+      val subtitle      = normaliseTitleForSort(book.subtitle.getOrElse(""))
+      val (last, first) = Authors.sortKey(book.author)
+      (title, subtitle, last, first)
+    stableSort(books, key, reverse)
 
   def sortByYear(books: List[Book], reverse: Boolean = false): List[Book] =
     stableSort(
@@ -86,15 +78,11 @@ object Sorting:
       readings: List[Reading],
       reverse: Boolean = true
   ): List[Book] =
-    val recordsByBook = ReadingStatusRules.latestReadingByBook(readings)
-    stableSort(
-      books,
-      (book: Book) =>
-        val start = recordsByBook.get(book.id).flatMap(reading => Text.nonEmpty(reading.startDate))
-        start.getOrElse(book.createdAt.getOrElse(""))
-      ,
-      reverse
-    )
+    val recordsByBook   = ReadingStatusRules.latestReadingByBook(readings)
+    def key(book: Book) =
+      val start = recordsByBook.get(book.id).flatMap(reading => Text.nonEmpty(reading.startDate))
+      start.getOrElse(book.createdAt.getOrElse(""))
+    stableSort(books, key, reverse)
 
   def sortBooks(
       books: List[Book],
