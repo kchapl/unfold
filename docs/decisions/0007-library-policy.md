@@ -18,18 +18,15 @@ Choose libraries in this order:
 3. A well-used library with few dependencies.
 
 Record each new dependency and its reason. Use direct-style Scala. Do not add
-ZIO or Cats Effect. Keep Cats to `cats-core` and `cats-kernel`, which come
-only with Circe. Circe is the JSON library in every module. That is a recorded
-exception to the Toolkit-first order (see
-[ADR-0016](0016-circe-for-json.md)).
+ZIO or Cats Effect. For JSON, Circe is the one library in every module; it is
+the recorded exception to the Toolkit-first order. Only `cats-core` and
+`cats-kernel` may come with it as Circe's dependencies; see
+[ADR-0016](0016-circe-for-json.md) for the details.
 
 ## Consequences
 
 - The shared module, server, web client, and MCP service use Circe for JSON.
-  uPickle is not used (ADR-0016).
+  There is no uPickle and no second codec set at the MCP boundary (ADR-0016).
 - Tapir on Netty Sync provides one HTTP stack for the server and MCP service.
-- Chimp needs Circe; with Circe chosen for every module, there is one JSON
-  library and no duplicate codecs at the MCP boundary.
-- The dependency audit checks that the tree has no ZIO or Cats Effect
-  artifact, that `cats-*` is limited to `cats-core` and `cats-kernel` with
-  Circe, and that no uPickle artifact is present.
+- The dependency audit enforces this policy: no ZIO or Cats Effect artifact,
+  no uPickle artifact, and only `cats-core` and `cats-kernel` from `cats-*`.

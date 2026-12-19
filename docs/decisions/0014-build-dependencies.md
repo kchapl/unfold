@@ -40,12 +40,10 @@ Scala is 3.9.0. Tapir 1.14.3 and sttp 4.1.6 publish artifacts built with Scala
 | Waypoint | 9.0.0 | 3: Few deps | `web` | Browser routing |
 | Scala.js DOM | 2.8.1 | 3: Few deps | `web` | DOM types |
 
-After the Circe switch (ADR-0016), `server` and `mcp` declare
-`tapir-json-circe`; `shared` and `web` declare the Circe artifacts they use.
 Chimp 0.6.0 itself depends on Tapir 1.13.31 and Circe 0.14.16. This build pins
-Tapir 1.14.3 and Circe 0.14.17. `server` uses `openapi-circe` 0.12.1 for the
-OpenAPI JSON output. The build change lands after Step 4; until then the build
-still pins uPickle and keeps Circe in `mcp` only.
+Tapir 1.14.3 and Circe 0.14.17. The build change lands after Step 4; until
+then the build still pins uPickle and keeps Circe in `mcp` only. The JSON and
+OpenAPI dependency changes are in [ADR-0016](0016-circe-for-json.md).
 
 sbt-scalafmt 2.6.2 is the sbt plugin for Scalafmt, and Scalafmt core
 3.11.5 is pinned in `.scalafmt.conf`. CI runs the format check as a blocking
@@ -58,8 +56,7 @@ file.
 - Scala and sbt files must pass `sbt scalafmtCheckAll scalafmtSbtCheck`.
 - Scala code uses braces, not significant indentation, because shared
   `scalacOptions` includes `-no-indent`.
-- Circe is the one JSON library. `cats-core` and `cats-kernel` may appear in
-  any module, only as Circe's dependencies. No other `cats-*` artifact and no
-  uPickle artifact is allowed (ADR-0016).
+- JSON follows ADR-0016: Circe everywhere, no uPickle, and Cats limited to
+  `cats-core` and `cats-kernel`.
 - The `dependencyAudit` sbt task checks the resolved tree for this policy. CI
   runs it.

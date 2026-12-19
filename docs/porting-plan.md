@@ -33,9 +33,9 @@ Last updated: 2026-12-17.
   sttp, OS-Lib, MUnit, or Cask. Then use the Ox direct-style stack: Ox, Tapir,
   sttp, and Chimp. For gaps, use a well-used library with few dependencies.
   Record each new dependency and its reason. Do not add ZIO or Cats Effect.
-  Keep Cats to `cats-core` and `cats-kernel`, which come only with Circe.
-  Circe is the JSON library in every module; that is a recorded exception to
-  this order (ADR-0016).
+  For JSON, Circe is the one library in every module and the recorded
+  exception to this order; only its `cats-core` and `cats-kernel`
+  dependencies may come with it ([ADR-0016](decisions/0016-circe-for-json.md)).
 - **Use direct-style Scala.** Prefer plain synchronous code, Ox for
   concurrency, and Tapir on Netty Sync.
 - **Keep the domain language.** Use the canonical names: Book, Author, Reading,
@@ -82,10 +82,9 @@ Chosen stack, to be pinned in `build.sbt` at Step 2:
   Scala 3.3.8; Scala 3.9 reads its TASTy, so one version serves the whole
   build, including `shared`. See
   [ADR-0014](decisions/0014-build-dependencies.md).
-- JSON: Circe 0.14.17 in `shared`, `server`, `web`, and `mcp`. Tapir uses
-  `tapir-json-circe`; Chimp also uses Circe. One JSON library covers the whole
-  build. `shared` holds the codecs; `cats-core` and `cats-kernel` come with
-  Circe. Do not add `cats-effect`. uPickle is removed (ADR-0016).
+- JSON: Circe 0.14.17 in every module, with the codecs in `shared`. Tapir
+  uses `tapir-json-circe`; Chimp also uses Circe. uPickle is removed
+  (ADR-0016).
 - Server: Tapir on Netty Sync in direct style (`tapir-netty-server-sync`),
   with Ox for structured concurrency, timeouts, and retries. Cask is the
   Toolkit web server, but the plan uses Tapir because it produces the OpenAPI
@@ -133,7 +132,9 @@ have a runnable reference app to compare against.
 - Record the library policy in `docs/decisions/`: Toolkit libraries first,
   then the Ox/sttp stack, then well-used libraries with few dependencies. Use
   direct style. No ZIO or Cats Effect. Keep Cats to `cats-core`, which comes
-  only with Circe in `mcp`.
+  only with Circe in `mcp`. That Cats rule was the rule at Step 1; ADR-0016
+  now allows `cats-core` and `cats-kernel` in any module as Circe's
+  dependencies.
 - Run the reference Flask app locally, seeded through its `TEST_MODE` harness
   or a copy of a development database.
 - Copy the reference docs into this repo: `CONTEXT.md` as `glossary.md`,
@@ -160,8 +161,10 @@ URL.
   Ox, Chimp 0.6.x, ScalikeJDBC, HikariCP, Flyway, Laminar, Waypoint, and every
   other library version. Check at this point that all chosen libraries support
   Scala 3.9, that no ZIO or Cats Effect artifact is in the dependency tree,
-  and that `cats-core` comes only with Circe in `mcp`. Confirm that each new
-  dependency follows the library policy, or record why it does not.
+  and that `cats-core` comes only with Circe in `mcp`. That last check was
+  the rule at Step 2; ADR-0016 now allows `cats-core` and `cats-kernel` in
+  any module as Circe's dependencies. Confirm that each new dependency follows
+  the library policy, or record why it does not.
 - Add `shared`, `server`, and `web` source folders with one placeholder test
   each. Add `db/`, `contract/`, and `e2e/` folders.
 - Add build entry points for local use and for CI: compile, test, bundle
@@ -516,7 +519,7 @@ with no rollback, and the Python and React code is removed.
 | Scala.js bundle size | The current SPA is about 240 KB gzipped; Circe adds `cats-core` | Measure at Step 10 and record the size in this plan; no hard budget |
 | Two languages at once | A stalled port leaves two half-apps | Port screen by screen behind one URL |
 | MCP auth parity | Chimp covers MCP tools and Streamable HTTP, but not OAuth discovery, client registration, or tokens | Serve the OAuth endpoints in the same `mcp` service; use Chimp endpoint security; test the Gemini flow; keep Python as fallback until it passes |
-| Dependency drift | It is easy to add a library that brings an effect system or a second JSON stack | Review the dependency tree on every dependency change; keep Circe as the one JSON library and Cats to `cats-core`/`cats-kernel` with Circe (ADR-0016) |
+| Dependency drift | It is easy to add a library that brings an effect system or a second JSON stack | Review the dependency tree on every dependency change against the library policy and ADR-0016 |
 | Scope | About 17,000 lines of app code and 16,000 lines of tests | Finish one step before starting the next |
 
 ## Step 1 decisions
