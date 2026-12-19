@@ -5,33 +5,68 @@ private[shared] object Text {
     val out   = new StringBuilder(value.length)
     var index = 0
     while index < value.length do {
-      val ch = value.charAt(index)
-      if ch == '\u0130' then {
+      val codePoint = value.codePointAt(index)
+      if codePoint == 0x0130 then {
         out.append("i\u0307")
-      } else if ch == '\u03a3' then {
-        val before = hasCased(value, index - 1, -1)
-        val after  = hasCased(value, index + 1, 1)
+      } else if codePoint == 0x03a3 then {
+        val before = hasCasedBefore(value, index)
+        val after  = hasCasedAfter(value, index + Character.charCount(codePoint))
         if before && !after then out.append('\u03c2') else out.append('\u03c3')
       } else {
-        out.append(Character.toLowerCase(ch))
+        appendCodePoint(out, Character.toLowerCase(codePoint))
       }
-      index += 1
+      index += Character.charCount(codePoint)
     }
     out.toString
   }
 
-  private def isCased(ch: Char): Boolean = ch.isLetter
+  private def appendCodePoint(out: StringBuilder, codePoint: Int): Unit =
+    if codePoint <= 0xffff then {
+      out.append(codePoint.toChar)
+    } else {
+      val offset = codePoint - 0x10000
+      out.append((0xd800 + (offset >> 10)).toChar)
+      out.append((0xdc00 + (offset & 0x3ff)).toChar)
+    }
 
-  private def isCaseIgnorable(ch: Char): Boolean = {
-    val kind = Character.getType(ch)
-    ch == '\'' || ch == '\u2019' || kind == Character.NON_SPACING_MARK || kind == Character.ENCLOSING_MARK ||
+  private def isCased(codePoint: Int): Boolean =
+    Character.isUpperCase(codePoint) || Character.isLowerCase(codePoint) || Character.isTitleCase(codePoint)
+
+  private def isCaseIgnorable(codePoint: Int): Boolean = {
+    val kind = Character.getType(codePoint)
+    codePoint == 0x0027 || codePoint == 0x00b7 || codePoint == 0x2018 || codePoint == 0x2019 ||
+    kind == Character.NON_SPACING_MARK || kind == Character.ENCLOSING_MARK ||
     kind == Character.FORMAT || kind == Character.MODIFIER_LETTER || kind == Character.MODIFIER_SYMBOL
   }
 
-  private def hasCased(value: String, from: Int, step: Int): Boolean = {
-    var index = from
-    while index >= 0 && index < value.length && isCaseIgnorable(value.charAt(index)) do index += step
-    index >= 0 && index < value.length && isCased(value.charAt(index))
+  private def hasCasedBefore(value: String, from: Int): Boolean = {
+    var index     = from
+    var result    = false
+    var searching = true
+    while index > 0 && searching do {
+      val codePoint = value.codePointBefore(index)
+      index -= Character.charCount(codePoint)
+      if !isCaseIgnorable(codePoint) then {
+        result = isCased(codePoint)
+        searching = false
+      }
+    }
+    result
+  }
+
+  private def hasCasedAfter(value: String, from: Int): Boolean = {
+    var index     = from
+    var result    = false
+    var searching = true
+    while index < value.length && searching do {
+      val codePoint = value.codePointAt(index)
+      index += Character.charCount(codePoint)
+      if !isCaseIgnorable(codePoint) then {
+        result = isCased(codePoint)
+        searching = false
+      }
+    }
+    result
   }
 
   def upper(value: String): String = value.map(ch => Character.toUpperCase(ch))
