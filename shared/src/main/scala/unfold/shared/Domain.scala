@@ -11,7 +11,10 @@ case class Subject(
 )
 
 object Subject {
-  given Codec.AsObject[Subject] = ConfiguredCodec.derived[Subject](using JsonCodecs.config)
+  private val baseCodec: Codec.AsObject[Subject] = ConfiguredCodec.derived[Subject](using JsonCodecs.config)
+
+  given Codec.AsObject[Subject] =
+    JsonCodecs.omitWhenAbsent(baseCodec, subject => List("label" -> subject.label.isEmpty))
 }
 
 case class AuthorParts(
@@ -84,7 +87,16 @@ case class Book(
 )
 
 object Book {
-  given Codec.AsObject[Book] = ConfiguredCodec.derived[Book](using JsonCodecs.config)
+  private val baseCodec: Codec.AsObject[Book] = ConfiguredCodec.derived[Book](using JsonCodecs.config)
+
+  given Codec.AsObject[Book] = JsonCodecs.omitWhenAbsent(
+    baseCodec,
+    book =>
+      List(
+        "bisac_category_label" -> book.bisacCategoryLabel.isEmpty,
+        "publisher_slug"       -> book.publisherSlug.isEmpty
+      )
+  )
 }
 
 case class ReadingListItem(

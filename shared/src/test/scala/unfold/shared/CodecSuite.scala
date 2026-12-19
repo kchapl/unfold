@@ -1,20 +1,8 @@
 package unfold.shared
 
-import io.circe.{Codec, Json}
-import io.circe.derivation.ConfiguredCodec
+import io.circe.Json
 import io.circe.syntax.*
 import munit.FunSuite
-
-private case class RenamedSample(displayName: String, legacyId: Int)
-
-private object RenamedSample {
-  // Circe 0.14.17 for Scala 3 has no JsonKey annotation. A contract field name
-  // that is not snake_case gets a local Configuration with the exception.
-  private val config: io.circe.derivation.Configuration =
-    JsonCodecs.configWithRenames("legacyId" -> "legacy-id")
-
-  given Codec.AsObject[RenamedSample] = ConfiguredCodec.derived[RenamedSample](using config)
-}
 
 class CodecSuite extends FunSuite {
   test("domain codecs use the API field names and round-trip") {
@@ -74,9 +62,29 @@ class CodecSuite extends FunSuite {
     assertEquals(json.hcursor.downField("family_name").focus, Some(Json.Null))
     assertEquals(json.as[AuthorParts], Right(parts))
 
-    val book = Book(id = 1, isbn13 = "9780060512750")
+    val book = Book(id = 1, isbn13 = "9780060512750", title = "Piranesi", author = "Susanna Clarke")
     assertEquals(book.asJson.hcursor.downField("subtitle").focus, Some(Json.Null))
     assertEquals(book.asJson.hcursor.downField("current_reading").focus, Some(Json.Null))
+    assertEquals(book.asJson.hcursor.downField("physical_format_label").focus, Some(Json.Null))
+  }
+
+  test("fields Flask omits when absent are omitted, not null") {
+    val book = Book(id = 1, isbn13 = "9780060512750", title = "Piranesi", author = "Susanna Clarke")
+    val json = book.asJson
+    assert(json.hcursor.downField("bisac_category_label").failed)
+    assert(json.hcursor.downField("publisher_slug").failed)
+
+    val labelled = book.copy(bisacCategoryLabel = Some("Fiction"), publisherSlug = Some("bloomsbury-publishing"))
+    assertEquals(labelled.asJson.hcursor.downField("bisac_category_label").as[String], Right("Fiction"))
+    assertEquals(labelled.asJson.hcursor.downField("publisher_slug").as[String], Right("bloomsbury-publishing"))
+    assertEquals(labelled.asJson.hcursor.downField("subtitle").focus, Some(Json.Null))
+    assertEquals(json.as[Book], Right(book))
+
+    val subject = Subject(Some("Fiction"), Some("FICTION"), Some("Fantasy"))
+    assert(subject.asJson.hcursor.downField("label").failed)
+    assertEquals(subject.asJson.hcursor.downField("category").focus, Some(Json.fromString("Fiction")))
+    assertEquals(subject.copy(label = Some("Fiction")).asJson.hcursor.downField("label").as[String], Right("Fiction"))
+    assertEquals(subject.asJson.as[Subject], Right(subject))
   }
 
   test("missing fields with defaults decode to their default values") {
@@ -85,14 +93,5 @@ class CodecSuite extends FunSuite {
       json.as[Book],
       Right(Book(id = 1, isbn13 = "9780060512750"))
     )
-  }
-
-  test("JsonKey-style field renames use the shared Configuration") {
-    val sample = RenamedSample("Ludwig", 7)
-    val json   = sample.asJson
-    assertEquals(json.hcursor.downField("display_name").as[String], Right("Ludwig"))
-    assertEquals(json.hcursor.downField("legacy-id").as[Int], Right(7))
-    assert(json.hcursor.downField("legacyId").failed, "renamed field must not use the Scala field name")
-    assertEquals(json.as[RenamedSample], Right(sample))
   }
 }

@@ -1,19 +1,21 @@
 package unfold.shared
 
+import io.circe.{Codec, Encoder}
 import io.circe.derivation.{Configuration, renaming}
 
 object JsonCodecs {
-  // Scala 3 Circe 0.14.17 has no JsonKey annotation. A field whose wire name
-  // is not the snake_case form of its camelCase field name gets a local
-  // Configuration from configWithRenames. The frozen API contract currently
-  // needs no exceptions.
   val config: Configuration =
     Configuration.default.withSnakeCaseMemberNames.withDefaults
 
-  def configWithRenames(renames: (String, String)*): Configuration = {
-    val overrides = renames.toMap
-    config.withTransformMemberNames(name => overrides.getOrElse(name, renaming.snakeCase(name)))
-  }
-
   def wireName(name: String): String = renaming.snakeCase(name)
+
+  def omitWhenAbsent[A](codec: Codec.AsObject[A], fields: A => List[(String, Boolean)]): Codec.AsObject[A] =
+    Codec.AsObject.from(
+      codec,
+      Encoder.AsObject.instance(value =>
+        fields(value).foldLeft(codec.encodeObject(value)) { case (json, (name, absent)) =>
+          if absent then json.remove(name) else json
+        }
+      )
+    )
 }
