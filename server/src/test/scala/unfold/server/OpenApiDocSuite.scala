@@ -1,9 +1,23 @@
 package unfold.server
 
+import io.circe.Json
+import io.circe.parser.parse
 import munit.FunSuite
 import sttp.apispec.openapi.ResponsesCodeKey
 
 class OpenApiDocSuite extends FunSuite {
+  private def renderedDocument: Json =
+    parse(GenerateOpenApi.render(ApiEndpoints.document)) match {
+      case Right(json) => json
+      case Left(error) => fail(s"OpenAPI document is not valid JSON: ${error.message}")
+    }
+
+  private def jsonObject(value: Json): Map[String, Json] =
+    value.asObject.map(_.toMap).getOrElse(fail(s"Expected a JSON object, got: $value"))
+
+  private def pathItems(json: Json): Map[String, Json] =
+    json.hcursor.downField("paths").focus.map(jsonObject).getOrElse(fail("OpenAPI document has no paths object"))
+
   test("OpenAPI document lists the stubbed operations") {
     val paths = ApiEndpoints.document.paths.pathItems
     assertEquals(
@@ -35,9 +49,9 @@ class OpenApiDocSuite extends FunSuite {
   }
 
   test("JSON output parses and contains the stubbed paths and responses") {
-    val json = ujson.read(OpenApiJson.render(ApiEndpoints.document))
-    assertEquals(json("openapi").str, "3.1.0")
-    val paths = json("paths").obj
+    val json  = renderedDocument
+    val paths = pathItems(json)
+    assertEquals(json.hcursor.downField("openapi").as[String], Right("3.1.0"))
     assertEquals(
       paths.keySet,
       Set(
@@ -51,16 +65,18 @@ class OpenApiDocSuite extends FunSuite {
         "/connect"
       )
     )
-    assertEquals(paths("/api/stats")("get")("responses").obj.keySet, Set("301"))
-    assertEquals(paths("/logout")("get")("responses").obj.keySet, Set("302"))
-    assertEquals(paths("/connect")("get")("responses").obj.keySet, Set("302"))
+    def responseKeys(path: String): Set[String] =
+      jsonObject(jsonObject(jsonObject(paths(path))("get"))("responses")).keySet
+    assertEquals(responseKeys("/api/stats"), Set("301"))
+    assertEquals(responseKeys("/logout"), Set("302"))
+    assertEquals(responseKeys("/connect"), Set("302"))
   }
 
   test("served endpoints match the documented operations") {
-    val json       = ujson.read(OpenApiJson.render(ApiEndpoints.document))
+    val json       = renderedDocument
     val methods    = Set("get", "put", "post", "delete", "options", "head", "patch", "trace")
-    val documented = json("paths").obj.flatMap { case (path, item) =>
-      item.obj.keys
+    val documented = pathItems(json).flatMap { case (path, item) =>
+      jsonObject(item).keySet
         .filter(methods.contains)
         .map(method => s"${method.toUpperCase} $path")
     }.toSet
