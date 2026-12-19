@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class CategorySuite extends FunSuite {
+class CategorySuite extends FunSuite:
   test("normalise major bisac rejects non categories") {
     val reject: List[Option[String]] = List(
       Some("823.92"),
@@ -196,4 +196,3 @@ class CategorySuite extends FunSuite {
   test("publisher slug strips suffixes and keeps the frozen shape")(
     assertEquals(Publisher.slug("Harper & Row"), "harper-&-row")
   )
-}

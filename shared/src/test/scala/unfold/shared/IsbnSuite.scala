@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class IsbnSuite extends FunSuite {
+class IsbnSuite extends FunSuite:
   test("isbn13 validation") {
     assert(Isbn.isValidIsbn13("9780306406157"))
     assert(!Isbn.isValidIsbn13("9780306406158"))
@@ -18,4 +18,3 @@ class IsbnSuite extends FunSuite {
   test("lookup upgrades isbn10 to isbn13")(
     assertEquals(Isbn.isbn10ToIsbn13("0143127741"), Some("9780143127741"))
   )
-}

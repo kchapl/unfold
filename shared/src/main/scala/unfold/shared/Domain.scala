@@ -10,21 +10,19 @@ case class Subject(
     label: Option[String] = None
 )
 
-object Subject {
+object Subject:
   private val baseCodec: Codec.AsObject[Subject] = ConfiguredCodec.derived[Subject](using JsonCodecs.config)
 
   given Codec.AsObject[Subject] =
     JsonCodecs.omitWhenAbsent(baseCodec, subject => List("label" -> subject.label.isEmpty))
-}
 
 case class AuthorParts(
     givenNames: Option[String] = None,
     familyName: Option[String] = None
 )
 
-object AuthorParts {
+object AuthorParts:
   given Codec.AsObject[AuthorParts] = ConfiguredCodec.derived[AuthorParts](using JsonCodecs.config)
-}
 
 case class CurrentReading(
     id: Int,
@@ -34,9 +32,8 @@ case class CurrentReading(
     rating: Option[Int] = None
 )
 
-object CurrentReading {
+object CurrentReading:
   given Codec.AsObject[CurrentReading] = ConfiguredCodec.derived[CurrentReading](using JsonCodecs.config)
-}
 
 case class Reading(
     id: Int = 0,
@@ -48,9 +45,8 @@ case class Reading(
     createdAt: Option[String] = None
 )
 
-object Reading {
+object Reading:
   given Codec.AsObject[Reading] = ConfiguredCodec.derived[Reading](using JsonCodecs.config)
-}
 
 case class Book(
     id: Int = 0,
@@ -86,7 +82,7 @@ case class Book(
     publisherSlug: Option[String] = None
 )
 
-object Book {
+object Book:
   private val baseCodec: Codec.AsObject[Book] = ConfiguredCodec.derived[Book](using JsonCodecs.config)
 
   given Codec.AsObject[Book] = JsonCodecs.omitWhenAbsent(
@@ -97,7 +93,6 @@ object Book {
         "publisher_slug"       -> book.publisherSlug.isEmpty
       )
   )
-}
 
 case class ReadingListItem(
     userId: Int,
@@ -106,9 +101,8 @@ case class ReadingListItem(
     createdAt: Option[String] = None
 )
 
-object ReadingListItem {
+object ReadingListItem:
   given Codec.AsObject[ReadingListItem] = ConfiguredCodec.derived[ReadingListItem](using JsonCodecs.config)
-}
 
 case class JobInfo(
     id: String,
@@ -123,9 +117,8 @@ case class JobInfo(
     completedAt: Option[String] = None
 )
 
-object JobInfo {
+object JobInfo:
   given Codec.AsObject[JobInfo] = ConfiguredCodec.derived[JobInfo](using JsonCodecs.config)
-}
 
 case class Recommendation(
     id: Option[Int] = None,
@@ -137,6 +130,5 @@ case class Recommendation(
     createdAt: Option[String] = None
 )
 
-object Recommendation {
+object Recommendation:
   given Codec.AsObject[Recommendation] = ConfiguredCodec.derived[Recommendation](using JsonCodecs.config)
-}

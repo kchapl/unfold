@@ -6,7 +6,7 @@ import unfold.shared.AppInfo
 
 import java.nio.charset.StandardCharsets
 
-object Main {
+object Main:
   private def resourceBytes(path: String): Option[Array[Byte]] =
     Option(getClass.getResourceAsStream(path)).map(in =>
       try in.readAllBytes()
@@ -37,7 +37,7 @@ object Main {
   private def stubsEnabled(environment: String): Boolean =
     environment.trim.toLowerCase == "development"
 
-  private[server] def buildServer(host: String, port: Int, environment: String): NettySyncServer = {
+  private[server] def buildServer(host: String, port: Int, environment: String): NettySyncServer =
     val baseServer = NettySyncServer()
       .host(host)
       .port(port)
@@ -46,12 +46,9 @@ object Main {
     // Step 3 API stubs are placeholders; do not expose them in production.
     if stubsEnabled(environment) then baseServer.addEndpoints(ApiEndpoints.serverEndpoints)
     else baseServer
-  }
 
-  def main(args: Array[String]): Unit = {
+  def main(args: Array[String]): Unit =
     val host   = sys.env.getOrElse("HOST", "127.0.0.1")
     val port   = sys.env.get("PORT").flatMap(_.toIntOption).getOrElse(5055)
     val appEnv = sys.env.getOrElse("APP_ENV", "production")
     buildServer(host, port, appEnv).startAndWait()
-  }
-}

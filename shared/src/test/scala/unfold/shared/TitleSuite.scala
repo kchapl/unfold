@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class TitleSuite extends FunSuite {
+class TitleSuite extends FunSuite:
   test("the shared rule splits only what it can") {
     val cases = List(
       (
@@ -113,4 +113,3 @@ class TitleSuite extends FunSuite {
     assertEquals(Title.normaliseProviderTitle(None), None)
     assertEquals(Title.normaliseProviderTitle(Some("   ")), Some(""))
   }
-}

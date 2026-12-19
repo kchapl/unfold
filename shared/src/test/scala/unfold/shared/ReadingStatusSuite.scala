@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class ReadingStatusSuite extends FunSuite {
+class ReadingStatusSuite extends FunSuite:
   private def record(
       readingId: Int,
       bookId: Int,
@@ -175,4 +175,3 @@ class ReadingStatusSuite extends FunSuite {
     val ordered = Sorting.sortByReadingDate(books, records)
     assertEquals(ordered.map(_.id), List(1, 2))
   }
-}

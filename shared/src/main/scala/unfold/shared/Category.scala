@@ -8,7 +8,7 @@ case class Category(
     sub: Option[String] = None
 )
 
-object Category {
+object Category:
   val Unknown: String = "Unknown"
 
   private val StableCategories: Map[String, String] = Map(
@@ -51,14 +51,14 @@ object Category {
 
   private val LanguageCode: Regex = "^[a-zA-Z]{2,3}(?:[-_][a-zA-Z]{2})?$".r
 
-  def parseBisacCategory(bisac: Option[String]): (Option[String], Option[String]) = {
+  def parseBisacCategory(bisac: Option[String]): (Option[String], Option[String]) =
     def splitAt(text: String, index: Int, length: Int): (Option[String], Option[String]) =
       (
         Some(Text.trimWhitespace(text.substring(0, index))),
         Some(Text.trimWhitespace(text.substring(index + length)))
       )
 
-    Text.trimmed(bisac) match {
+    Text.trimmed(bisac) match
       case None       => (None, None)
       case Some(text) =>
         val slashSpaced = text.indexOf(" / ")
@@ -68,8 +68,6 @@ object Category {
         else if slash >= 0 then splitAt(text, slash, 1)
         else if comma >= 0 then splitAt(text, comma, 1)
         else (Some(text), None)
-    }
-  }
 
   def isDeweyCategory(value: Option[String]): Boolean =
     value.exists { raw =>
@@ -86,32 +84,26 @@ object Category {
   def normaliseMajorBisac(value: Option[String]): Option[String] =
     value.flatMap { raw =>
       val text = Text.trimWhitespace(raw)
-      if text.isEmpty then {
-        None
-      } else {
+      if text.isEmpty then None
+      else
         val mainCat = parseBisacCategory(Some(text))._1.map(Text.trimWhitespace).filter(_.nonEmpty)
         mainCat.flatMap { main =>
           val lowerMain = Text.lower(main)
-          if isDeweyCategory(Some(main)) || Text.isAllDigits(main) then {
-            None
-          } else if NonCategoryValues.contains(lowerMain) then {
-            None
-          } else {
-            StableCategories.get(lowerMain) match {
+          if isDeweyCategory(Some(main)) || Text.isAllDigits(main) then None
+          else if NonCategoryValues.contains(lowerMain) then None
+          else
+            StableCategories.get(lowerMain) match
               case Some(stable) => Some(stable)
               case None         => if isLanguageCode(Some(main)) then None else Some(Text.upper(main))
-            }
-          }
         }
-      }
     }
 
   def normaliseBisacCategory(category: Option[String]): (Option[String], Option[String], Option[String]) =
-    Text.trimmed(category) match {
+    Text.trimmed(category) match
       case None        => (None, None, None)
       case Some(value) =>
         val (rawMajor, rawSub) = parseBisacCategory(Some(value))
-        normaliseMajorBisac(rawMajor) match {
+        normaliseMajorBisac(rawMajor) match
           case None        => (None, None, None)
           case Some(major) =>
             val sub = Text
@@ -121,18 +113,15 @@ object Category {
               )
             val full = sub.fold(major)(subValue => s"$major / $subValue")
             (Some(full), Some(major), sub)
-        }
-    }
 
-  def normaliseSubject(raw: Option[String]): Option[Subject] = {
+  def normaliseSubject(raw: Option[String]): Option[Subject] =
     val (full, main, sub) = normaliseBisacCategory(raw)
-    for {
+    for
       fullValue <- full
       mainValue <- main
-    } yield Subject(Some(fullValue), Some(mainValue), sub)
-  }
+    yield Subject(Some(fullValue), Some(mainValue), sub)
 
-  def normaliseSubject(subject: Subject): Option[Subject] = {
+  def normaliseSubject(subject: Subject): Option[Subject] =
     val raw = Text
       .trimmed(subject.category)
       .orElse(
@@ -141,27 +130,21 @@ object Category {
     normaliseSubject(raw).map(normalised =>
       if subject.label.isDefined then normalised.copy(label = subject.label) else normalised
     )
-  }
 
-  def normaliseSubjects(values: List[String | Subject]): List[Subject] = {
+  def normaliseSubjects(values: List[String | Subject]): List[Subject] =
     val normalised = values.flatMap {
       case text: String     => normaliseSubject(Some(text))
       case subject: Subject => normaliseSubject(subject)
     }
     normalised.distinctBy(subject => Text.caseFold(subject.main.getOrElse("")))
-  }
 
   def mergeSubjects(stored: List[String | Subject], incoming: List[String | Subject]): List[Subject] =
     normaliseSubjects(stored ++ incoming)
 
-  def subjectsForBook(book: Book): List[Subject] = {
+  def subjectsForBook(book: Book): List[Subject] =
     val stored = normaliseSubjects(book.subjects)
-    if stored.nonEmpty then {
-      stored
-    } else {
-      List(book.bisacCategory, book.bisacMainCategory).flatMap(raw => normaliseSubject(raw)).headOption.toList
-    }
-  }
+    if stored.nonEmpty then stored
+    else List(book.bisacCategory, book.bisacMainCategory).flatMap(raw => normaliseSubject(raw)).headOption.toList
 
   def resolveSubjects(
       storedBook: Book,
@@ -169,7 +152,7 @@ object Category {
       incomingCategory: Category,
       merge: Boolean = false,
       categoryIsAuthoritative: Boolean = false
-  ): (List[Subject], Category) = {
+  ): (List[Subject], Category) =
     val stored          = subjectsForBook(storedBook)
     val initialIncoming = normaliseSubjects(subjects)
     val currentCategory =
@@ -186,41 +169,36 @@ object Category {
       else stored
 
     val authoritativeList =
-      if categoryIsAuthoritative && incoming.isEmpty then {
-        normaliseSubject(currentCategory.category) match {
+      if categoryIsAuthoritative && incoming.isEmpty then
+        normaliseSubject(currentCategory.category) match
           case Some(submitted)
               if Text.caseFold(submitted.category.getOrElse("")) !=
                 Text.caseFold(baseList.headOption.flatMap(_.category).getOrElse("")) =>
             List(submitted)
           case _ => baseList
-        }
-      } else {
-        baseList
-      }
+      else baseList
 
     val resolved    = resolveCategory(currentCategory, fromBook(storedBook))
     val subjectList =
-      if authoritativeList.isEmpty && resolved.main.exists(_.nonEmpty) then List(
-        Subject(resolved.category, resolved.main, resolved.sub)
-      )
+      if authoritativeList.isEmpty && resolved.main.exists(_.nonEmpty) then
+        List(
+          Subject(resolved.category, resolved.main, resolved.sub)
+        )
       else authoritativeList
     val legacy = subjectList.headOption.map(first => Category(first.category, first.main, first.sub))
     (subjectList, legacy.getOrElse(resolved))
-  }
 
   def categoryLabel(value: Option[String]): String =
-    normaliseMajorBisac(value) match {
+    normaliseMajorBisac(value) match
       case None        => Unknown
       case Some(major) =>
         if major.length > 3 then Text.titleCase(Text.lower(major)) else Text.upper(major)
-    }
 
-  def categoryEntriesForBook(book: Book): List[(String, Option[String])] = {
+  def categoryEntriesForBook(book: Book): List[(String, Option[String])] =
     val entries = subjectsForBook(book)
       .map(subject => categoryLabel(subject.main) -> subject.sub)
       .distinctBy(_._1)
     if entries.isEmpty then List((Unknown, None)) else entries
-  }
 
   def categoryLabelsForBook(book: Book): List[String] = categoryEntriesForBook(book).map(_._1)
 
@@ -229,19 +207,15 @@ object Category {
   def fromBook(book: Book): Category =
     Category(book.bisacCategory, book.bisacMainCategory, book.bisacSubCategory)
 
-  def resolveCategory(incoming: Category, existing: Category): Category = {
+  def resolveCategory(incoming: Category, existing: Category): Category =
     val winner = Text.trimWhitespace(incoming.category.getOrElse(""))
-    if winner.isEmpty then {
+    if winner.isEmpty then
       Category(
         existing.category,
         existing.main.orElse(incoming.main),
         existing.sub.orElse(incoming.sub)
       )
-    } else if isDeweyCategory(Some(winner)) && existing.category.exists(_.nonEmpty) then {
-      existing
-    } else {
+    else if isDeweyCategory(Some(winner)) && existing.category.exists(_.nonEmpty) then existing
+    else
       val (_, derivedMain, derivedSub) = normaliseBisacCategory(Some(winner))
       Category(Some(winner), incoming.main.orElse(derivedMain), incoming.sub.orElse(derivedSub))
-    }
-  }
-}

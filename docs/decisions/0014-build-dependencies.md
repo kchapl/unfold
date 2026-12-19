@@ -54,8 +54,8 @@ file.
 
 - No ZIO or Cats Effect artifact is allowed.
 - Scala and sbt files must pass `sbt scalafmtCheckAll scalafmtSbtCheck`.
-- Scala code uses braces, not significant indentation, because shared
-  `scalacOptions` includes `-no-indent`.
+- Scala code uses significant indentation. scalafmt removes optional braces,
+  and shared `scalacOptions` does not include `-no-indent`.
 - JSON follows ADR-0016: Circe everywhere, no uPickle, and Cats limited to
   `cats-core` and `cats-kernel`.
 - The `dependencyAudit` sbt task checks the resolved tree for this policy. CI

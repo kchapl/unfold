@@ -1,6 +1,5 @@
 package unfold.shared
 
-object AppInfo {
+object AppInfo:
   val name    = "unfold"
   val tagline = "A reading log"
-}

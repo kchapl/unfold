@@ -2,7 +2,7 @@ package unfold.shared
 
 import munit.FunSuite
 
-class AuthorsSuite extends FunSuite {
+class AuthorsSuite extends FunSuite:
   test("parse reads a semicolon list")(
     assertEquals(Authors.parse("Neil Gaiman; Terry Pratchett"), List("Neil Gaiman", "Terry Pratchett"))
   )
@@ -112,4 +112,3 @@ class AuthorsSuite extends FunSuite {
       List(("Ludwig van Beethoven", Some("Ludwig"), Some("van Beethoven")))
     )
   }
-}

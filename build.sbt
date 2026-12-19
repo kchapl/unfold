@@ -23,7 +23,7 @@ val waypointVersion     = "9.0.0"
 val scalajsDomVersion   = "2.8.1"
 
 val commonSettings = Seq(
-  scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-no-indent")
+  scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked")
 )
 
 lazy val shared = crossProject(JVMPlatform, JSPlatform)
