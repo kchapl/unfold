@@ -23,9 +23,12 @@ Last updated: 2026-12-17.
 - **Step 3:** Done on 2026-12-16. The API contract snapshot, fixtures, Tapir
   OpenAPI generation, and comparison scripts are in place. See
   [contract/README.md](../contract/README.md) for current counts and commands.
-- **Next:** Step 4, Port `shared`.
+- **Step 4:** Done on 2026-12-17. The pure rules and domain codecs are in
+  `shared`. The translated MUnit suites pass on both the JVM and Scala.js
+  (`sbt sharedJVM/test sharedJS/test`: 105 tests).
 - **After Step 4:** switch JSON from uPickle to Circe (ADR-0016, issue #9).
-  That change adds the shared Circe codecs; Step 4 adds no JSON codecs.
+  That change replaces the shared uPickle codecs.
+- **Next:** Step 5, Database baseline and storage.
 
 ## Rules that hold for every step
 
@@ -238,6 +241,16 @@ disagree on case or whitespace.
 **Done when:** the MUnit suites cover the same cases as the old pytest suites
 and pass on both the JVM and Scala.js, and the e2e suite still passes against
 Flask unchanged.
+
+**Status:** Done on 2026-12-17. `shared` holds ISBN and publication year rules,
+title split and provider title repair, Author parsing and folding, category and
+subject rules, publisher slugs, Reading rules, the Reading Status fold, sorting,
+the search scorer, and uPickle codecs for the domain types. MUnit suites in
+`shared/src/test/scala/unfold/shared` translate the matching pure pytest cases
+and pass on both the JVM and Scala.js (`sbt sharedJVM/test sharedJS/test`: 105
+tests). Storage-seam tests in `test_readings.py`, route tests, provider parser
+tests, and the stats agreement test need later modules and stay with Steps 5,
+7, 8, and 9. The e2e suite and Flask app were not changed.
 
 ### Step 5. Database baseline and storage
 
@@ -483,8 +496,8 @@ with no rollback, and the Python and React code is removed.
 | --- | --- | --- | --- |
 | 1 | Decisions and reference setup | Playwright passes against Flask | Done |
 | 2 | sbt scaffold | `sbt test` and CI green | Done |
-| 3 | OpenAPI snapshot and fixtures | Snapshot committed; diff scripts run | Next |
-| 4 | `shared` pure rules | MUnit matches translated pytest cases | Not started |
+| 3 | OpenAPI snapshot and fixtures | Snapshot committed; diff scripts run | Done |
+| 4 | `shared` pure rules | MUnit matches translated pytest cases | Done |
 | 5 | Database baseline and storage | Schema match; storage diff is empty | Not started |
 | 6 | Server foundation | Middleware tests; auth-gate e2e passes | Not started |
 | 7 | Core API | Core parity empty; core Playwright passes | Not started |
