@@ -59,8 +59,6 @@ object Isbn {
         else if checkDigit == 11 then "0"
         else checkDigit.toString
       Some(core + checkChar)
-    } else if clean.startsWith("9798") then {
-      Some(clean.substring(3, 13))
     } else {
       None
     }

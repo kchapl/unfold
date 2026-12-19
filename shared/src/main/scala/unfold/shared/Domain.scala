@@ -1,18 +1,21 @@
 package unfold.shared
 
 import upickle.default.{ReadWriter, macroRW}
-import upickle.implicits.key
+import upickle.implicits.{key, serializeDefaults}
 
+@serializeDefaults(true)
 case class Subject(
     category: Option[String] = None,
     main: Option[String] = None,
-    sub: Option[String] = None
+    sub: Option[String] = None,
+    label: Option[String] = None
 )
 
 object Subject {
   given ReadWriter[Subject] = macroRW
 }
 
+@serializeDefaults(true)
 case class AuthorParts(
     @key("given_names") givenNames: Option[String] = None,
     @key("family_name") familyName: Option[String] = None
@@ -22,6 +25,7 @@ object AuthorParts {
   given ReadWriter[AuthorParts] = macroRW
 }
 
+@serializeDefaults(true)
 case class CurrentReading(
     id: Int,
     status: String,
@@ -34,6 +38,7 @@ object CurrentReading {
   given ReadWriter[CurrentReading] = macroRW
 }
 
+@serializeDefaults(true)
 case class Reading(
     id: Int = 0,
     @key("book_id") bookId: Int = 0,
@@ -48,6 +53,7 @@ object Reading {
   given ReadWriter[Reading] = macroRW
 }
 
+@serializeDefaults(true)
 case class Book(
     id: Int = 0,
     isbn13: String = "",
@@ -76,13 +82,17 @@ case class Book(
     readings: List[Reading] = Nil,
     @key("is_planned") isPlanned: Boolean = false,
     @key("is_owned") isOwned: Boolean = false,
-    @key("in_reading_list") inReadingList: Boolean = false
+    @key("in_reading_list") inReadingList: Boolean = false,
+    @key("bisac_category_label") bisacCategoryLabel: Option[String] = None,
+    @key("physical_format_label") physicalFormatLabel: Option[String] = None,
+    @key("publisher_slug") publisherSlug: Option[String] = None
 )
 
 object Book {
   given ReadWriter[Book] = macroRW
 }
 
+@serializeDefaults(true)
 case class ReadingListItem(
     @key("user_id") userId: Int,
     @key("book_id") bookId: Int,
@@ -94,6 +104,7 @@ object ReadingListItem {
   given ReadWriter[ReadingListItem] = macroRW
 }
 
+@serializeDefaults(true)
 case class JobInfo(
     id: String,
     @key("user_id") userId: Option[Int] = None,
@@ -111,13 +122,14 @@ object JobInfo {
   given ReadWriter[JobInfo] = macroRW
 }
 
+@serializeDefaults(true)
 case class Recommendation(
     id: Option[Int] = None,
     @key("user_id") userId: Option[Int] = None,
     title: String = "",
     author: String = "",
     isbn13: Option[String] = None,
-    reason: String = "",
+    justification: String = "",
     @key("created_at") createdAt: Option[String] = None
 )
 

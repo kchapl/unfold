@@ -1,7 +1,7 @@
 package unfold.shared
 
 private[shared] object Text {
-  def lower(value: String): String = value.map(ch => Character.toLowerCase(ch))
+  def lower(value: String): String = value.toLowerCase()
 
   def upper(value: String): String = value.map(ch => Character.toUpperCase(ch))
 
@@ -78,8 +78,6 @@ private[shared] object Text {
       }
       (value.substring(start) :: result).reverse
     }
-
-  def nonEmptyString(value: String): Option[String] = if value.isEmpty then None else Some(value)
 
   def nonEmpty(value: Option[String]): Option[String] = value.filter(_.nonEmpty)
 

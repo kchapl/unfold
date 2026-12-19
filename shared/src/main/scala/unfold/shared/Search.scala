@@ -134,6 +134,25 @@ object Search {
       found
     }
 
+  private def containsWholeWord(token: String, text: String): Boolean =
+    if token.isEmpty then {
+      false
+    } else {
+      var found = false
+      var index = text.indexOf(token)
+      while index >= 0 && !found do {
+        val afterIndex = index + token.length
+        val beforeOk   = index == 0 || !Text.isWordChar(text.charAt(index - 1))
+        val afterOk    = afterIndex >= text.length || !Text.isWordChar(text.charAt(afterIndex))
+        if beforeOk && afterOk then {
+          found = true
+        } else {
+          index = text.indexOf(token, index + 1)
+        }
+      }
+      found
+    }
+
   private def fieldScore(
       tokens: List[String],
       text: String,
@@ -145,10 +164,12 @@ object Search {
     val factors        = tokens.map(token =>
       if token.isEmpty || text.isEmpty then {
         0.0
-      } else if text.contains(token) then {
+      } else if containsWholeWord(token, text) then {
         Literal
       } else if startsAWord(token, text) then {
         Prefix
+      } else if text.contains(token) then {
+        Literal
       } else {
         val budget = if correct && Text.isAllLetters(token) then typoBudget(token) else 0
         if budget == 0 then {
@@ -175,9 +196,9 @@ object Search {
   }
 
   private def fieldValue(book: Book, field: String): Option[String] = field match {
-    case "title"            => Text.nonEmptyString(book.title)
+    case "title"            => Text.nonEmpty(Some(book.title))
     case "subtitle"         => Text.nonEmpty(book.subtitle)
-    case "isbn13"           => Text.nonEmptyString(book.isbn13)
+    case "isbn13"           => Text.nonEmpty(Some(book.isbn13))
     case "series"           => Text.nonEmpty(book.series)
     case "publisher"        => Text.nonEmpty(book.publisher)
     case "description"      => Text.nonEmpty(book.description)
@@ -224,7 +245,7 @@ object Search {
 
       readings.foreach { reading =>
         val readingValues: List[(Option[String], Double)] = List(
-          Text.nonEmptyString(reading.status)           -> 5.0,
+          Text.nonEmpty(Some(reading.status))           -> 5.0,
           reading.rating.filter(_ != 0).map(_.toString) -> 4.0,
           Text.nonEmpty(reading.startDate)              -> 3.0,
           Text.nonEmpty(reading.endDate)                -> 3.0

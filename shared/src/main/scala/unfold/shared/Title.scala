@@ -109,25 +109,6 @@ object Title {
     "XXI"
   )
 
-  private val NamedEntities: Map[String, String] = Map(
-    "amp"    -> "&",
-    "lt"     -> "<",
-    "gt"     -> ">",
-    "quot"   -> "\"",
-    "apos"   -> "'",
-    "nbsp"   -> "\u00a0",
-    "ndash"  -> "\u2013",
-    "mdash"  -> "\u2014",
-    "lsquo"  -> "\u2018",
-    "rsquo"  -> "\u2019",
-    "ldquo"  -> "\u201c",
-    "rdquo"  -> "\u201d",
-    "hellip" -> "\u2026",
-    "copy"   -> "\u00a9",
-    "reg"    -> "\u00ae",
-    "trade"  -> "\u2122"
-  )
-
   private def separatorSpan(text: String): Option[(Int, Int)] = {
     val colon = text.indexOf(':')
     val dash  = SpacedDashes.map(text.indexOf).filter(_ >= 0).minOption.getOrElse(-1)
@@ -186,7 +167,7 @@ object Title {
       dropRepeatedSubtitle(main, second)
     } else {
       val main   = Text.collapseWhitespace(title.getOrElse(""))
-      val second = Text.nonEmptyString(Text.collapseWhitespace(subtitle.getOrElse("")))
+      val second = Text.nonEmpty(Some(Text.collapseWhitespace(subtitle.getOrElse(""))))
       dropRepeatedSubtitle(main, second)
     }
 
@@ -203,7 +184,7 @@ object Title {
       val ch = text.charAt(index)
       if ch == '&' then {
         val semi = text.indexOf(';', index + 1)
-        if semi > index + 1 && semi - index <= 12 then {
+        if semi > index + 1 then {
           val body = text.substring(index + 1, semi)
           decodeEntity(body) match {
             case Some(decoded) =>
@@ -292,7 +273,7 @@ object Title {
     } else if body.startsWith("#") then {
       parseEntityCodePoint(body.substring(1), 10).map(decodeCodePoint)
     } else {
-      NamedEntities.get(body)
+      HtmlEntities.named.get(body)
     }
 
   private def isDottedAbbreviation(word: String): Boolean = DottedAbbreviation.matches(word)

@@ -132,8 +132,16 @@ object Category {
     } yield Subject(Some(fullValue), Some(mainValue), sub)
   }
 
-  def normaliseSubject(subject: Subject): Option[Subject] =
-    normaliseSubject(Text.nonEmpty(subject.category).orElse(Text.nonEmpty(subject.main)))
+  def normaliseSubject(subject: Subject): Option[Subject] = {
+    val raw = Text
+      .trimmed(subject.category)
+      .orElse(
+        Text.trimmed(subject.main).map(main => Text.trimmed(subject.sub).fold(main)(sub => s"$main / $sub"))
+      )
+    normaliseSubject(raw).map(normalised =>
+      if subject.label.isDefined then normalised.copy(label = subject.label) else normalised
+    )
+  }
 
   def normaliseSubjects(values: List[String | Subject]): List[Subject] = {
     val normalised = values.flatMap {
